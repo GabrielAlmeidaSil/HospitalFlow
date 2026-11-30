@@ -12,6 +12,7 @@ import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { TabsModule } from 'primeng/tabs';
 
 import {
   AlterarStatusAtendimentoRequest,
@@ -48,7 +49,8 @@ import { LeitoResponse } from '../../../leitos/models/leito.models';
     TableModule,
     DialogModule,
     ToastModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    TabsModule
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './atendimentos.html',

@@ -72,47 +72,65 @@
         [style]="{ width: '90vw', maxWidth: '28rem' }"
     >
         @if (atendimentoSelecionado(); as atendimento) {
-            <div class="grid grid-cols-2 gap-4">
-                <div class="col-span-2">
+            <!-- <div class="grid grid-cols-2 gap-4">
+               
+            </div> -->
+            <p-tabs value="0">
+                <p-tablist>
+                    <p-tab value="0">Informações gerais</p-tab>
+                    <p-tab value="1">Histórico de movimentações</p-tab>
+                </p-tablist>
+
+                <p-tabpanels>
+                    <p-tabpanel value="0">
+                        <div class="grid grid-cols-2 gap-4">
+                             <div class="col-span-2">
                     <p class="text-sm text-gray-500">Paciente</p>
                     <p class="font-semibold">{{ atendimento.paciente.nome }}</p>
-                </div>
+                    </div>
 
-                <div>
-                    <p class="text-sm text-gray-500">CPF</p>
-                    <p>{{ formatarCpf(atendimento.paciente.cpf) }}</p>
-                </div>
+                    <div>
+                        <p class="text-sm text-gray-500">CPF</p>
+                        <p>{{ formatarCpf(atendimento.paciente.cpf) }}</p>
+                    </div>
 
-                <div>
-                    <p class="text-sm text-gray-500">Status</p>
-                    <p>{{ nomeStatus[atendimento.status] }}</p>
-                </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Status</p>
+                        <p>{{ nomeStatus[atendimento.status] }}</p>
+                    </div>
 
-                <div>
-                    <p class="text-sm text-gray-500">Setor</p>
-                    <p>{{ atendimento.setor?.nome ?? '—' }}</p>
-                </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Setor</p>
+                        <p>{{ atendimento.setor?.nome ?? '—' }}</p>
+                    </div>
 
-                <div>
-                    <p class="text-sm text-gray-500">Leito</p>
-                    <p>{{ atendimento.leito?.codigo ?? '—' }}</p>
-                </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Leito</p>
+                        <p>{{ atendimento.leito?.codigo ?? '—' }}</p>
+                    </div>
 
-                <div>
-                    <p class="text-sm text-gray-500">Data de entrada</p>
-                    <p>{{ atendimento.data_entrada | date:'dd/MM/yyyy HH:mm' }}</p>
-                </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Data de entrada</p>
+                        <p>{{ atendimento.data_entrada | date:'dd/MM/yyyy HH:mm' }}</p>
+                    </div>
 
-                <div>
-                    <p class="text-sm text-gray-500">Data de saída</p>
-                    <p>{{ atendimento.data_saida ? (atendimento.data_saida | date:'dd/MM/yyyy HH:mm') : '—' }}</p>
-                </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Data de saída</p>
+                        <p>{{ atendimento.data_saida ? (atendimento.data_saida | date:'dd/MM/yyyy HH:mm') : '—' }}</p>
+                    </div>
 
-                <div>
-                    <p class="text-sm text-gray-500">Situação</p>
-                    <p>{{ atendimento.data_saida ? 'Encerrado' : 'Em aberto' }}</p>
-                </div>
-            </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Situação</p>
+                        <p>{{ atendimento.data_saida ? 'Encerrado' : 'Em aberto' }}</p>
+                    </div>
+                        </div>
+                    </p-tabpanel>
+
+                    <p-tabpanel value="1">
+                        <p class="text-sm text-gray-500">ONDE FICARÁ O HISTORICO</p>
+                    </p-tabpanel>
+                </p-tabpanels>
+            </p-tabs>
         }
     </p-dialog>
 
@@ -878,15 +896,14 @@
                             class="flex justify-center gap-2"
                         >
 
-                            <p-button
-                                icon="pi pi-eye"
-                                [outlined]="true"
-                                size="small"
-                                (onClick)="abrirDetalhes(atendimento)"
-                            />
-
-
                             @if (!atendimento.data_saida) {
+
+                                <p-button
+                                    icon="pi pi-eye"
+                                    [outlined]="true"
+                                    size="small"
+                                    (onClick)="abrirDetalhes(atendimento)"
+                                />
 
                                 <p-button
                                     icon="pi pi-pencil"

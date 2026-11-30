@@ -1,0 +1,26 @@
+from sqlalchemy.orm import Session
+from models.movimentacao_atendimento import MovimentacaoAtendimentoDB, TipoMovimentacao
+from models.atendimento import StatusAtendimento
+
+
+def registrar_movimentacao_service(
+        db: Session,
+        *,
+        atendimento_id: int,
+        usuario_id: int,
+        tipo: TipoMovimentacao,
+        status_novo: StatusAtendimento,
+        status_anterior: StatusAtendimento | None,
+        setor_origem_id: int | None = None,
+        setor_destino_id: int | None = None,
+        leito_origem_id: int | None = None,
+        leito_destino_id: int | None = None
+    ):
+
+    movimentacao = MovimentacaoAtendimentoDB(
+        atendimento_id=atendimento_id,
+        usuario_id=usuario_id,
+        tipo=tipo,
+        status_novo=StatusAtendimento.value, 
+        status_anterior=(status_anterior.value if status_anterior is not None else None)
+    )

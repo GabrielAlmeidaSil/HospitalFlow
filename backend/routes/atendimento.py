@@ -4,6 +4,8 @@ from database import get_db
 from schemas.atendimento import CriarAtendimento, RespostaAtendimento, ResumoAtendimentos, AlterarStatusAtendimento, TransferirAtendimento
 from models.atendimento import StatusAtendimento
 from services.atendimento_service import criar_atendimento_service, listar_atendimentos_service, resumo_atendimentos_service, alterar_status_atendimento_service, transferir_atendimento_service, dar_alta_atendimento_service
+from models.usuario import UsuarioDB
+from dependencies import get_current_user
 
 router = APIRouter(
     prefix="/atendimentos",
@@ -11,10 +13,11 @@ router = APIRouter(
 )
 
 @router.post("/", status_code=201, response_model=RespostaAtendimento)
-def criar_atendimento(dados: CriarAtendimento, db: Session = Depends(get_db)):
+def criar_atendimento(dados: CriarAtendimento, db: Session = Depends(get_db), usuario_atual: UsuarioDB = Depends(get_current_user)):
     return criar_atendimento_service(
         db=db,
-        dados=dados
+        dados=dados,
+        usuario_id=usuario_atual.id
     )
 
 

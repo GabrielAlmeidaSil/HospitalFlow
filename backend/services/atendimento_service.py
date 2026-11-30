@@ -7,11 +7,13 @@ from models.paciente import PacienteDB
 from models.setor import SetorDB
 from models.leito import LeitoDB, StatusLeito
 from exceptions import PacienteNaoExiste, PacienteInativo, AtendimentoAtivoJaExiste, SetorNaoEncontrado, SetorInativo, LeitoNaoEncontrado, LeitoInativo, LeitoIndisponivel, LeitoNaoPertenceAoSetor, AtendimentoNaoEncontrado, AtendimentoEncerrado
+from services.movimentacao_atendimento import registrar_movimentacao_service, TipoMovimentacao
 
 
 def criar_atendimento_service(
     db: Session,
-    dados: CriarAtendimento
+    dados: CriarAtendimento,
+    usuario_id: int
 ):
 
     # 1. PACIENTE EXISTE?
@@ -104,10 +106,25 @@ def criar_atendimento_service(
 
 
     db.add(novo_atendimento)
+    db.flush()
+
+
+    registrar_movimentacao_service(
+        db=db,
+        atendimento_id=novo_atendimento.id,
+        usuario_id=usuario_id,
+        tipo=TipoMovimentacao.entrada,
+        status_novo=novo_atendimento.status,
+        status_anterior=None,
+        setor_origem_id=None,
+        setor_destino_id=novo_atendimento.setor_id,
+        leito_origem_id=None,
+        leito_destino_id=novo_atendimento.leito_id
+    )
 
     db.commit()
-
     db.refresh(novo_atendimento)
+
 
     return novo_atendimento
 

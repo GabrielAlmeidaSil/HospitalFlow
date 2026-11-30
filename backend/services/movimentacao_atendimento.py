@@ -10,7 +10,7 @@ def registrar_movimentacao_service(
         usuario_id: int,
         tipo: TipoMovimentacao,
         status_novo: StatusAtendimento,
-        status_anterior: StatusAtendimento | None,
+        status_anterior: StatusAtendimento | None = None,
         setor_origem_id: int | None = None,
         setor_destino_id: int | None = None,
         leito_origem_id: int | None = None,
@@ -21,6 +21,14 @@ def registrar_movimentacao_service(
         atendimento_id=atendimento_id,
         usuario_id=usuario_id,
         tipo=tipo,
-        status_novo=StatusAtendimento.value, 
-        status_anterior=(status_anterior.value if status_anterior is not None else None)
+        status_novo=status_novo.value, 
+        status_anterior=(status_anterior.value if status_anterior is not None else None),
+        setor_origem_id=setor_origem_id,
+        setor_destino_id=setor_destino_id,
+        leito_origem_id=leito_origem_id,
+        leito_destino_id=leito_destino_id,
     )
+
+    db.add(movimentacao)
+
+    return movimentacao

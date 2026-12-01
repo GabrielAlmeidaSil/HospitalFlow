@@ -4,8 +4,10 @@ from database import get_db
 from schemas.atendimento import CriarAtendimento, RespostaAtendimento, ResumoAtendimentos, AlterarStatusAtendimento, TransferirAtendimento
 from models.atendimento import StatusAtendimento
 from services.atendimento_service import criar_atendimento_service, listar_atendimentos_service, resumo_atendimentos_service, alterar_status_atendimento_service, transferir_atendimento_service, dar_alta_atendimento_service
+from services.movimentacao_atendimento import listar_movimentacoes_service
 from models.usuario import UsuarioDB
 from dependencies import get_current_user
+from schemas.movimentacao_antedimento import MovimentacaoAtendimentoResposta
 
 router = APIRouter(
     prefix="/atendimentos",
@@ -45,26 +47,34 @@ def resumo_atendimento(db: Session = Depends(get_db)):
 
 
 @router.patch("/{atendimento_id}/status", response_model=RespostaAtendimento)
-def alterar_status_atendimento(atendimento_id: int, dados: AlterarStatusAtendimento, db: Session = Depends(get_db)):
+def alterar_status_atendimento(atendimento_id: int, dados: AlterarStatusAtendimento, db: Session = Depends(get_db), usuario_atual: UsuarioDB = Depends(get_current_user)):
     return alterar_status_atendimento_service(
         db=db,
         atendimento_id=atendimento_id,
-        dados=dados
+        dados=dados,
+        usuario_id=usuario_atual.id
     )
 
 
 @router.patch("/{atendimento_id}/transferencia", response_model=RespostaAtendimento)
-def transferir_atendimento(atendimento_id: int, dados: TransferirAtendimento, db: Session = Depends(get_db)):
+def transferir_atendimento(atendimento_id: int, dados: TransferirAtendimento, db: Session = Depends(get_db), usuario_atual: UsuarioDB = Depends(get_current_user)):
     return transferir_atendimento_service(
         db=db,
         atendimento_id=atendimento_id,
-        dados=dados
+        dados=dados,
+        usuario_id=usuario_atual.id
     )
 
 
 @router.patch("/{atendimento_id}/alta", response_model=RespostaAtendimento)
-def dar_alta_atendimento(atendimento_id: int, db: Session = Depends(get_db)):
+def dar_alta_atendimento(atendimento_id: int, db: Session = Depends(get_db), usuario_atual: UsuarioDB = Depends(get_current_user)):
     return dar_alta_atendimento_service(
         db=db,
-        atendimento_id=atendimento_id
+        atendimento_id=atendimento_id,
+        usuario_id=usuario_atual.id
     )
+
+
+@router.get("/{atendimento_id}/movimentacoes", response_model=list[MovimentacaoAtendimentoResposta], dependencies=[Depends(get_current_user)])
+def listar_movimentacoes(atendimento_id: int, db: Session = Depends(get_db)):
+    return listar_movimentacoes_service(db=db, atendimento_id=atendimento_id)

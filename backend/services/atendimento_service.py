@@ -238,7 +238,8 @@ def resumo_atendimentos_service(db: Session):
 def alterar_status_atendimento_service(
     db: Session,
     atendimento_id: int,
-    dados: AlterarStatusAtendimento
+    dados: AlterarStatusAtendimento,
+    usuario_id: int
 ):
 
     atendimento = db.get(AtendimentoDB, atendimento_id)
@@ -249,19 +250,44 @@ def alterar_status_atendimento_service(
     if atendimento.data_saida is not None:
         raise AtendimentoEncerrado()
 
+    novo_status = StatusAtendimento(dados.status)
+
+    if atendimento.status == novo_status:
+        return atendimento
+
+    setor_anterior = atendimento.setor_id
+    leito_anterior = atendimento.leito_id
+    status_anterior = atendimento.status
+
     atendimento.status = StatusAtendimento(dados.status)
 
-    db.commit()
 
+    registrar_movimentacao_service(
+        db=db,
+        atendimento_id=atendimento.id,
+        usuario_id=usuario_id,
+        tipo=TipoMovimentacao.alteracao_status,
+        status_anterior=status_anterior,
+        status_novo=atendimento.status,
+        setor_origem_id=setor_anterior,
+        setor_destino_id=atendimento.setor_id,
+        leito_origem_id=leito_anterior,
+        leito_destino_id=atendimento.leito_id
+    )
+
+
+    db.commit()
     db.refresh(atendimento)
 
     return atendimento
 
 
+
 def transferir_atendimento_service(
     db: Session,
     atendimento_id: int,
-    dados: TransferirAtendimento
+    dados: TransferirAtendimento,
+    usuario_id: int
 ):
 
     # 1. ATENDIMENTO EXISTE E ESTÁ ABERTO?
@@ -273,7 +299,6 @@ def transferir_atendimento_service(
     if atendimento.data_saida is not None:
         raise AtendimentoEncerrado()
 
-
     # 2. NOVO SETOR
     setor = db.get(SetorDB, dados.setor_id)
 
@@ -283,8 +308,14 @@ def transferir_atendimento_service(
     if not setor.ativo:
         raise SetorInativo()
 
+    # 3. VERIFICA SE EXISTE ALGUMA ALTERAÇÃO
+    if (
+        atendimento.setor_id == dados.setor_id
+        and atendimento.leito_id == dados.leito_id
+    ):
+        return atendimento
 
-    # 3. NOVO LEITO
+    # 4. NOVO LEITO
     novo_leito = None
 
     if dados.leito_id is not None:
@@ -303,24 +334,47 @@ def transferir_atendimento_service(
         if novo_leito.setor_id != dados.setor_id:
             raise LeitoNaoPertenceAoSetor()
 
+    # 5. GUARDA O ESTADO ANTERIOR
+    setor_anterior_id = atendimento.setor_id
+    leito_anterior_id = atendimento.leito_id
+    status_anterior = atendimento.status
 
-    # 4. LIBERA O LEITO ANTERIOR
-    if atendimento.leito_id is not None:
-        leito_anterior = db.get(LeitoDB, atendimento.leito_id)
+    # 6. LIBERA O LEITO ANTERIOR
+    if leito_anterior_id is not None:
+
+        leito_anterior = db.get(
+            LeitoDB,
+            leito_anterior_id
+        )
+
         leito_anterior.status = StatusLeito.higienizacao
 
-
-    # 5. OCUPA O NOVO LEITO
+    # 7. OCUPA O NOVO LEITO
     if novo_leito is not None:
         novo_leito.status = StatusLeito.ocupado
 
-
-    # 6. ATUALIZA O ATENDIMENTO
+    # 8. ATUALIZA O ATENDIMENTO
     atendimento.setor_id = dados.setor_id
     atendimento.leito_id = dados.leito_id
 
-    db.commit()
+    # 9. REGISTRA A MOVIMENTAÇÃO
+    registrar_movimentacao_service(
+        db=db,
+        atendimento_id=atendimento.id,
+        usuario_id=usuario_id,
+        tipo=TipoMovimentacao.transferencia,
 
+        status_anterior=status_anterior,
+        status_novo=atendimento.status,
+
+        setor_origem_id=setor_anterior_id,
+        setor_destino_id=atendimento.setor_id,
+
+        leito_origem_id=leito_anterior_id,
+        leito_destino_id=atendimento.leito_id
+    )
+
+    db.commit()
     db.refresh(atendimento)
 
     return atendimento
@@ -328,9 +382,9 @@ def transferir_atendimento_service(
 
 def dar_alta_atendimento_service(
     db: Session,
-    atendimento_id: int
+    atendimento_id: int,
+    usuario_id: int
 ):
-
     atendimento = db.get(AtendimentoDB, atendimento_id)
 
     if not atendimento:
@@ -339,6 +393,10 @@ def dar_alta_atendimento_service(
     if atendimento.data_saida is not None:
         raise AtendimentoEncerrado()
 
+    status_anterior=atendimento.status
+    setor_anterior_id=atendimento.setor_id
+    leito_anterior_id=atendimento.leito_id
+
     atendimento.status = StatusAtendimento.alta
     atendimento.data_saida = datetime.now(timezone.utc)
 
@@ -346,10 +404,22 @@ def dar_alta_atendimento_service(
         leito = db.get(LeitoDB, atendimento.leito_id)
         leito.status = StatusLeito.higienizacao
 
-    db.commit()
 
+    registrar_movimentacao_service(
+        db=db,
+        atendimento_id=atendimento.id,
+        usuario_id=usuario_id,
+        tipo=TipoMovimentacao.alta,
+        status_anterior=status_anterior,
+        status_novo=atendimento.status,
+        setor_origem_id=setor_anterior_id,
+        setor_destino_id=None,
+        leito_origem_id=leito_anterior_id,
+        leito_destino_id=None
+    )
+
+
+    db.commit()
     db.refresh(atendimento)
 
     return atendimento
-
-

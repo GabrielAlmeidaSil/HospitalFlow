@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FiltrosAtendimento, ResumoAtendimentosResponse } from '../models/atendimento.models';
-import { AtendimentoResponse, CriarAtendimentoRequest, AlterarStatusAtendimentoRequest, TransferirAtendimentoRequest } from '../models/atendimento.models';
+import { AtendimentoResponse, CriarAtendimentoRequest, AlterarStatusAtendimentoRequest, TransferirAtendimentoRequest, MovimentacaoAtendimentoResponse } from '../models/atendimento.models';
 
 @Injectable({
   providedIn: 'root',
@@ -81,4 +81,10 @@ export class AtendimentoService {
     );
   }
 
+
+  listarMovimentacoes(atendimentoId: number) {
+    return this.http.get<MovimentacaoAtendimentoResponse[]>(
+      `${this.apiUrl}/${atendimentoId}/movimentacoes`
+    )
+  }
 }

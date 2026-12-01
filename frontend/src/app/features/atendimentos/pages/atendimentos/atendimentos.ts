@@ -1,7 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-
 import { ButtonModule } from 'primeng/button';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -19,19 +18,18 @@ import {
   AtendimentoResponse,
   FiltrosAtendimento,
   ResumoAtendimentosResponse,
-  StatusAtendimento
+  StatusAtendimento,
+  MovimentacaoAtendimentoResponse
 } from '../../models/atendimento.models';
 
 import { AtendimentoService } from '../../services/atendimento.service';
-
 import { Setor } from '../../../setores/services/setor';
 import { SetorResponse } from '../../../setores/models/setor.models';
-
 import { Paciente } from '../../../pacientes/services/paciente.service';
 import { PacienteResponse } from '../../../pacientes/models/paciente.models';
-
 import { LeitoService } from '../../../leitos/services/leito.service';
 import { LeitoResponse } from '../../../leitos/models/leito.models';
+import { HistoricoMovimentacoes } from '../../components/historico-movimentacoes/historico-movimentacoes';
 
 
 @Component({
@@ -40,7 +38,6 @@ import { LeitoResponse } from '../../../leitos/models/leito.models';
     FormsModule,
     ReactiveFormsModule,
     DatePipe,
-
     ButtonModule,
     IconFieldModule,
     InputIconModule,
@@ -50,8 +47,9 @@ import { LeitoResponse } from '../../../leitos/models/leito.models';
     DialogModule,
     ToastModule,
     ConfirmDialogModule,
-    TabsModule
-  ],
+    TabsModule,
+    HistoricoMovimentacoes
+],
   providers: [MessageService, ConfirmationService],
   templateUrl: './atendimentos.html',
   styleUrl: './atendimentos.scss',
@@ -72,7 +70,7 @@ export class Atendimentos implements OnInit {
   setores = signal<SetorResponse[]>([]);
   pacientes = signal<PacienteResponse[]>([]);
   leitosDisponiveis = signal<LeitoResponse[]>([]);
-
+  
   carregando = signal(false);
 
 
@@ -88,11 +86,8 @@ export class Atendimentos implements OnInit {
 
   // FILTROS
   busca = signal('');
-
   statusSelecionado = signal<StatusAtendimento | null>(null);
-
   setorSelecionado = signal<number | null>(null);
-
   situacaoSelecionada = signal<boolean | null>(null);
 
 
@@ -500,5 +495,33 @@ export class Atendimentos implements OnInit {
         });
       }
     });
+  }
+
+
+  //MOVIMENTACOES
+  movimentacoes = signal<MovimentacaoAtendimentoResponse[]>([]);
+  carregandoHistorico = signal(false);
+  erroHistorico = signal('');
+
+  carregarMovimentacoes(atendimentoId: number) {
+    this.movimentacoes.set([])
+    this.erroHistorico.set('')
+    this.carregandoHistorico.set(true)
+
+    this.atendimentoService.listarMovimentacoes(atendimentoId).subscribe({
+      next: (historicoMovimentacoes) => {
+        this.movimentacoes.set(historicoMovimentacoes)
+        this.carregandoHistorico.set(false)
+      },
+
+      error: (erro) => {
+        console.error('Erro ao carregar movimentações: ', erro)
+        this.erroHistorico.set(
+          'Não foi possível carregar o histórico.'
+        )
+
+        this.carregandoHistorico.set(false)
+      }
+    })
   }
 }

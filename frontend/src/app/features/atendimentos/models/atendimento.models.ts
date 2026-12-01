@@ -1,3 +1,4 @@
+//ATENDIMENTOS
 export type StatusAtendimento = 
     | 'em_atendimento'
     | 'observacao'
@@ -26,16 +27,12 @@ export interface LeitoResumoAtendimento {
 
 export interface AtendimentoResponse {
   id: number;
-
   paciente_id: number;
   status: StatusAtendimento;
-
   setor_id: number | null;
   leito_id: number | null;
-
   data_entrada: string;
   data_saida: string | null;
-
   paciente: PacienteResumoAtendimento;
   setor: SetorResumoAtendimento | null;
   leito: LeitoResumoAtendimento | null;
@@ -61,7 +58,6 @@ export interface TransferirAtendimentoRequest {
 }
 
 
-
 export interface FiltrosAtendimento {
   busca?: string;
   status?: StatusAtendimento;
@@ -70,11 +66,51 @@ export interface FiltrosAtendimento {
 }
 
 
-
 export interface ResumoAtendimentosResponse {
   total: number;
   em_atendimento: number;
   observacao: number;
   internados: number;
   altas: number;
+}
+
+
+//MOVIMENTAÇÕES
+export type TipoMovimentacao =
+    | 'entrada'
+    | 'transferencia'
+    | 'alteracao_status'
+    | 'alta';
+
+
+export interface SetorResumoMovimentacao {
+  id: number;
+  nome: string;
+} 
+
+
+export interface LeitoResumoMovimentacao {
+  id: number;
+  codigo: string;
+}
+
+
+export interface UsuarioResumoMovimentacao {
+  id: number;
+  nome: string;
+}
+
+
+export interface MovimentacaoAtendimentoResponse {
+  id: number;
+  atendimento_id: number;
+  tipo: TipoMovimentacao;
+  status_anterior: StatusAtendimento | null;
+  status_novo: StatusAtendimento;
+  setor_origem: SetorResumoMovimentacao | null;
+  setor_destino: SetorResumoMovimentacao | null;
+  leito_origem: LeitoResumoMovimentacao | null;
+  leito_destino: LeitoResumoMovimentacao | null;
+  usuario: UsuarioResumoMovimentacao;
+  data_movimentacao: string;
 }

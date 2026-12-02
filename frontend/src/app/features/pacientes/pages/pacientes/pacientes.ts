@@ -9,6 +9,7 @@ import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { Paciente } from '../../services/paciente.service';
 import { CriarPacienteRequest, FiltrosPaciente, PacienteResponse, ResumoPacientesResponse, PacienteListagemResponse } from '../../models/paciente.models';
+import { NotificacaoService } from '../../../../core/services/notificacao.service';
 
 @Component({
   selector: 'app-pacientes',
@@ -34,6 +35,7 @@ export class Pacientes implements OnInit {
 
   //INJECAO DE SERVICES
   private pacienteService = inject(Paciente)
+  private notificacao = inject(NotificacaoService)
 
 
   //RESUMO CARDS
@@ -168,7 +170,10 @@ export class Pacientes implements OnInit {
         this.visible = false;
         this.atualizarDados();
       },
-      error: (erro) => console.error(erro)
+      error: (erro) => {
+        console.error('Erro ao salvar paciente: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível salvar o paciente.');
+      }
     });
   }
 
@@ -197,7 +202,8 @@ export class Pacientes implements OnInit {
       },
 
       error: (erro) => {
-        console.error(erro);
+        console.error('Erro ao listar pacientes: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível listar os pacientes.');
         this.carregando.set(false);
       }
 
@@ -213,6 +219,7 @@ export class Pacientes implements OnInit {
 
       error: (erro) => {
         console.error('Erro ao carregar resumo: ', erro)
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar o resumo de pacientes.')
       }
 
     });
@@ -222,7 +229,10 @@ export class Pacientes implements OnInit {
   alterarSituacao(paciente: PacienteResponse) {
     this.pacienteService.alterarSituacao(paciente.id, !paciente.ativo).subscribe({
       next: () => this.atualizarDados(),
-      error: (erro) => console.error(erro)
+      error: (erro) => {
+        console.error('Erro ao alterar situação do paciente: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível alterar a situação do paciente.');
+      }
     })
   }
 }

@@ -9,8 +9,6 @@ import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { TextareaModule } from 'primeng/textarea';
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
 import { OcorrenciasService } from '../../services/ocorrencias.service';
 import { ResumoOcorrenciasResponse } from '../../models/ocorrencias.models';
 import { StatusPrioridade } from '../../models/ocorrencias.models';
@@ -19,6 +17,7 @@ import { OcorrenciaResponse } from '../../models/ocorrencias.models';
 import { FiltrosOcorrencia } from '../../models/ocorrencias.models';
 import { Setor } from '../../../setores/services/setor';
 import { SetorResponse } from '../../../setores/models/setor.models';
+import { NotificacaoService } from '../../../../core/services/notificacao.service';
 
 @Component({
   selector: 'app-ocorrencias',
@@ -33,18 +32,17 @@ import { SetorResponse } from '../../../setores/models/setor.models';
     SelectModule,
     TableModule,
     DialogModule,
-    TextareaModule,
-    ToastModule
+    TextareaModule
   ],
-  providers: [MessageService],
   templateUrl: './ocorrencias.html',
   styleUrl: './ocorrencias.scss',
 })
 export class Ocorrencias implements OnInit {
 
+  private notificacao = inject(NotificacaoService)
+
   ocorrenciaService = inject(OcorrenciasService)
   setorService = inject(Setor)
-  messageService = inject(MessageService)
 
   resumoOcorrencia = signal<ResumoOcorrenciasResponse>({
     abertas: 0,
@@ -124,8 +122,9 @@ export class Ocorrencias implements OnInit {
       },
 
       error: (erro) => {
-        console.error('Erro ao carregar tabela: ', erro);
-        this.carregando.set(false);
+        console.error('Erro ao carregar tabela: ', erro)
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar as ocorrências.')
+        this.carregando.set(false)
       }
     })
   }
@@ -139,6 +138,7 @@ export class Ocorrencias implements OnInit {
 
        error: (erro) => {
         console.error("Erro ao carregar resumo de ocorrencias: ", erro)
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar o resumo de ocorrências.')
        }
     })
   }
@@ -152,6 +152,7 @@ export class Ocorrencias implements OnInit {
 
       error: (erro) => {
         console.error("Erro ao carregar setores: ", erro)
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar os setores.')
       }
     })
   }
@@ -193,33 +194,13 @@ export class Ocorrencias implements OnInit {
         this.visibleNova = false
         this.atualizarDados()
 
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Sucesso',
-          detail: 'Ocorrência criada.'
-        })
+        this.notificacao.sucesso('Ocorrência criada.')
       },
 
       error: (erro) => {
         console.error("Erro ao criar ocorrencia: ", erro)
-
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Erro',
-          detail: 'Não foi possível criar a ocorrência.'
-        })
+        this.notificacao.erroHttp(erro, 'Não foi possível criar a ocorrência.')
       }
-    })
-  }
-
-
-  mostrarErro(erro: any, mensagemPadrao: string) {
-    const detail = erro.error?.detail
-
-    this.messageService.add({
-      severity: 'error',
-      summary: 'Erro',
-      detail: typeof detail === 'string' ? detail : mensagemPadrao
     })
   }
 
@@ -243,16 +224,12 @@ export class Ocorrencias implements OnInit {
       next: () => {
         this.atualizarDados()
 
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Sucesso',
-          detail: 'Você assumiu a ocorrência.'
-        })
+        this.notificacao.sucesso('Você assumiu a ocorrência.')
       },
 
       error: (erro) => {
         console.error("Erro ao assumir ocorrencia: ", erro)
-        this.mostrarErro(erro, 'Não foi possível assumir a ocorrência.')
+        this.notificacao.erroHttp(erro, 'Não foi possível assumir a ocorrência.')
       }
     })
   }
@@ -286,16 +263,12 @@ export class Ocorrencias implements OnInit {
         this.visibleResolver = false
         this.atualizarDados()
 
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Sucesso',
-          detail: 'Ocorrência resolvida.'
-        })
+        this.notificacao.sucesso('Ocorrência resolvida.')
       },
 
       error: (erro) => {
         console.error("Erro ao resolver ocorrencia: ", erro)
-        this.mostrarErro(erro, 'Não foi possível resolver a ocorrência.')
+        this.notificacao.erroHttp(erro, 'Não foi possível resolver a ocorrência.')
       }
     })
   }

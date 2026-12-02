@@ -7,6 +7,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { Auth } from '../../../../core/services/auth';
 import { Router } from '@angular/router';
+import { NotificacaoService } from '../../../../core/services/notificacao.service';
 
 @Component({
   imports: [
@@ -25,6 +26,7 @@ export class Login {
 
   private authService = inject(Auth);
   private router = inject(Router);
+  private notificacao = inject(NotificacaoService);
 
   formulario = new FormGroup({
     email: new FormControl('', [
@@ -39,6 +41,7 @@ export class Login {
 
   entrar() {
     if (this.formulario.invalid) {
+      this.notificacao.erro('Email ou senha incorretos.');
       return;
     }
 
@@ -57,7 +60,13 @@ export class Login {
       },
 
       error: (erro) => {
-        console.log('Erro no login:', erro)
+        console.error('Erro no login: ', erro);
+
+        if(erro.status === 401) {
+          this.notificacao.erro('Email ou senha incorretos.');
+        } else {
+          this.notificacao.erroHttp(erro, 'Não foi possível realizar o login.');
+        }
       }
     });
   }

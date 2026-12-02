@@ -5,6 +5,7 @@ import { CardStatus } from '../../components/card-status/card-status/card-status
 import { OcorrenciasRecentes } from '../../components/ocorrencias-recentes/ocorrencias-recentes/ocorrencias-recentes';
 import { StatusSetores } from '../../components/status-setores/status-setores/status-setores';
 import { ResumoDashboardResponse, OcupacaoSetorResponse, DistribuicaoAtendimentosResponse, AtendimentosRecentesResponse } from '../../models/dashboard.model';
+import { NotificacaoService } from '../../../../core/services/notificacao.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -15,6 +16,7 @@ import { ResumoDashboardResponse, OcupacaoSetorResponse, DistribuicaoAtendimento
 export class Dashboard implements OnInit {
 
   private dashboardService = inject(DashboardService)
+  private notificacao = inject(NotificacaoService)
 
   resumo = signal<ResumoDashboardResponse>({
     leitos_total: 0,
@@ -28,6 +30,7 @@ export class Dashboard implements OnInit {
   ocupacaoPorSetores = signal<OcupacaoSetorResponse[]>([])
   distribuicaoAtendimentos = signal<DistribuicaoAtendimentosResponse[]>([])
   atendimentosRecentes = signal<AtendimentosRecentesResponse[]>([])
+  
 
   ngOnInit(): void {
     this.carregarResumo()
@@ -44,6 +47,7 @@ export class Dashboard implements OnInit {
 
       error: (erro) => {
         console.error('Erro ao carregar o Dashboard: ', erro)
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar o Dashboard.')
       }
     });
   }
@@ -57,6 +61,7 @@ export class Dashboard implements OnInit {
 
       error: (erro) => {
         console.error('Erro ao carregar os setores ocupados: ', erro)
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar os setores ocupados.')
       }
     });
   }
@@ -70,6 +75,7 @@ export class Dashboard implements OnInit {
 
       error: (erro) => {
         console.error('Erro ao carregar distribuicao de atendimentos: ', erro)
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar a distribuição de atendimentos.')
       }
     });
   }
@@ -82,7 +88,8 @@ export class Dashboard implements OnInit {
       },
 
       error: (erro) => {
-        console.log('Erro ao carregar os atendimentos recentes: ', erro)
+        console.error('Erro ao carregar os atendimentos recentes: ', erro)
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar os atendimentos recentes.')
       }
     });
   }

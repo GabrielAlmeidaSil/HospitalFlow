@@ -8,9 +8,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
-import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmationService } from 'primeng/api';
 import { TabsModule } from 'primeng/tabs';
 
 import {
@@ -31,6 +30,7 @@ import { LeitoService } from '../../../leitos/services/leito.service';
 import { LeitoResponse } from '../../../leitos/models/leito.models';
 import { HistoricoMovimentacoes } from '../../components/historico-movimentacoes/historico-movimentacoes';
 import { Subscription } from 'rxjs';
+import { NotificacaoService } from '../../../../core/services/notificacao.service';
 
 
 @Component({
@@ -46,12 +46,11 @@ import { Subscription } from 'rxjs';
     SelectModule,
     TableModule,
     DialogModule,
-    ToastModule,
     ConfirmDialogModule,
     TabsModule,
     HistoricoMovimentacoes
 ],
-  providers: [MessageService, ConfirmationService],
+  providers: [ConfirmationService],
   templateUrl: './atendimentos.html',
   styleUrl: './atendimentos.scss',
 })
@@ -62,9 +61,9 @@ export class Atendimentos implements OnInit, OnDestroy {
   private setorService = inject(Setor);
   private pacienteService = inject(Paciente);
   private leitoService = inject(LeitoService);
-  private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
   private requisicaoHistorico?: Subscription;
+  private notificacao = inject(NotificacaoService);
 
 
   // DADOS
@@ -218,10 +217,8 @@ export class Atendimentos implements OnInit, OnDestroy {
         },
 
         error: (erro) => {
-          console.error(
-            'Erro ao carregar setores:',
-            erro
-          );
+          console.error('Erro ao carregar setores: ', erro);
+          this.notificacao.erroHttp(erro, 'Não foi possível carregar os setores.');
         }
 
       });
@@ -278,11 +275,8 @@ export class Atendimentos implements OnInit, OnDestroy {
         },
 
         error: (erro) => {
-          console.error(
-            'Erro ao listar atendimentos:',
-            erro
-          );
-
+          console.error('Erro ao listar atendimentos: ', erro);
+          this.notificacao.erroHttp(erro, 'Não foi possível listar os atendimentos.');
           this.carregando.set(false);
         }
 
@@ -301,10 +295,8 @@ export class Atendimentos implements OnInit, OnDestroy {
         },
 
         error: (erro) => {
-          console.error(
-            'Erro ao carregar resumo:',
-            erro
-          );
+          console.error('Erro ao carregar resumo: ', erro);
+          this.notificacao.erroHttp(erro, 'Não foi possível carregar o resumo de atendimentos.');
         }
 
       });
@@ -339,7 +331,8 @@ export class Atendimentos implements OnInit, OnDestroy {
         this.pacientes.set(pacientes);
       },
       error: (erro) => {
-        console.error('Erro ao carregar pacientes:', erro);
+        console.error('Erro ao carregar pacientes: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar os pacientes ativos.');
       }
     });
   }
@@ -357,19 +350,9 @@ export class Atendimentos implements OnInit, OnDestroy {
         this.leitosDisponiveis.set(leitos);
       },
       error: (erro) => {
-        console.error('Erro ao carregar leitos:', erro);
+        console.error('Erro ao carregar leitos: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar os leitos disponíveis.');
       }
-    });
-  }
-
-
-  mostrarErro(erro: any, mensagemPadrao: string) {
-    const detail = erro.error?.detail;
-
-    this.messageService.add({
-      severity: 'error',
-      summary: 'Erro',
-      detail: typeof detail === 'string' ? detail : mensagemPadrao
     });
   }
 
@@ -396,13 +379,12 @@ export class Atendimentos implements OnInit, OnDestroy {
         this.visibleNovo = false;
         this.atualizarDados();
 
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Sucesso',
-          detail: 'Atendimento criado.'
-        });
+        this.notificacao.sucesso('Atendimento criado.');
       },
-      error: (erro) => this.mostrarErro(erro, 'Não foi possível criar o atendimento.')
+      error: (erro) => {
+        console.error('Erro ao criar atendimento: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível criar o atendimento.');
+      }
     });
   }
 
@@ -432,13 +414,12 @@ export class Atendimentos implements OnInit, OnDestroy {
         this.visibleStatus = false;
         this.atualizarDados();
 
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Sucesso',
-          detail: 'Status alterado.'
-        });
+        this.notificacao.sucesso('Status alterado.');
       },
-      error: (erro) => this.mostrarErro(erro, 'Não foi possível alterar o status.')
+      error: (erro) => {
+        console.error('Erro ao alterar status: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível alterar o status.');
+      }
     });
   }
 
@@ -466,13 +447,12 @@ export class Atendimentos implements OnInit, OnDestroy {
         this.visibleTransferencia = false;
         this.atualizarDados();
 
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Sucesso',
-          detail: 'Paciente transferido.'
-        });
+        this.notificacao.sucesso('Paciente transferido.');
       },
-      error: (erro) => this.mostrarErro(erro, 'Não foi possível transferir o paciente.')
+      error: (erro) => {
+        console.error('Erro ao transferir paciente: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível transferir o paciente.');
+      }
     });
   }
 
@@ -492,13 +472,12 @@ export class Atendimentos implements OnInit, OnDestroy {
           next: () => {
             this.atualizarDados();
 
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Sucesso',
-              detail: `Alta registrada para ${atendimento.paciente.nome}.`
-            });
+            this.notificacao.sucesso(`Alta registrada para ${atendimento.paciente.nome}.`);
           },
-          error: (erro) => this.mostrarErro(erro, 'Não foi possível dar alta.')
+          error: (erro) => {
+            console.error('Erro ao dar alta: ', erro);
+            this.notificacao.erroHttp(erro, 'Não foi possível dar alta.');
+          }
         });
       }
     });

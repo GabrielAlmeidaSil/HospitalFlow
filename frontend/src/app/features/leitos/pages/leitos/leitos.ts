@@ -9,15 +9,15 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
-import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
-import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmationService } from 'primeng/api';
 
 import { LeitoService } from '../../services/leito.service';
 import { CriarLeitoRequest, FiltrosLeito, LeitoResponse, ResumoLeitosResponse, StatusLeito } from '../../models/leito.models';
 import { Setor } from '../../../setores/services/setor';
 import { SetorResponse } from '../../../setores/models/setor.models';
+import { NotificacaoService } from '../../../../core/services/notificacao.service';
 
 @Component({
   selector: 'app-leitos',
@@ -31,11 +31,10 @@ import { SetorResponse } from '../../../setores/models/setor.models';
     SelectModule,
     TableModule,
     DialogModule,
-    ToastModule,
     ConfirmDialogModule,
     TooltipModule
   ],
-  providers: [MessageService, ConfirmationService],
+  providers: [ConfirmationService],
   templateUrl: './leitos.html',
   styleUrl: './leitos.scss',
 })
@@ -43,8 +42,8 @@ export class Leitos implements OnInit {
   // SERVICES
   private leitoService = inject(LeitoService);
   private setorService = inject(Setor);
-  private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
+  private notificacao = inject(NotificacaoService);
 
   // DADOS QUE VEM DA API/BANCO
   leitos = signal<LeitoResponse[]>([]);
@@ -160,8 +159,8 @@ export class Leitos implements OnInit {
         this.carregando.set(false);
       },
       error: (erro) => {
-        console.error(erro);
-        this.erro.set('Não foi possível carregar os leitos.');
+        console.error('Erro ao carregar leitos: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar os leitos.');
         this.carregando.set(false);
       }
     });
@@ -175,6 +174,7 @@ export class Leitos implements OnInit {
       },
       error: (erro) => {
         console.error('Erro ao carregar setores: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar os setores.');
       }
     });
   }
@@ -187,6 +187,7 @@ export class Leitos implements OnInit {
       },
       error: (erro) => {
         console.error('Erro ao carregar resumo dos leitos: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar o resumo dos leitos.');
       }
     });
   }
@@ -238,7 +239,10 @@ export class Leitos implements OnInit {
         this.visible = false;
         this.atualizarDados();
       },
-      error: (erro) => console.error(erro)
+      error: (erro) => {
+        console.error('Erro ao salvar leito: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível salvar o leito.');
+      }
     });
   }
 
@@ -273,18 +277,11 @@ export class Leitos implements OnInit {
 
           const acao = atualizado.ativo ? 'ativado' : 'desativado';
 
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Sucesso',
-            detail: `Leito ${atualizado.codigo} ${acao}.`
-          });
+          this.notificacao.sucesso(`Leito ${atualizado.codigo} ${acao}.`);
         },
         error: (erro) => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Erro',
-            detail: erro.error?.detail ?? 'Não foi possível alterar a situação do leito.'
-          });
+          console.error('Erro ao alterar situação do leito: ', erro);
+          this.notificacao.erroHttp(erro, 'Não foi possível alterar a situação do leito.');
         }
       });
   }

@@ -1,5 +1,4 @@
 <section>
-    <p-toast />
     <p-confirmdialog />
     <p-dialog [header]="leitoEmEdicao() ? 'Editar Leito' : 'Novo Leito'" [modal]="true" [(visible)]="visible" [style]="{ width: '90vw', maxWidth: '25rem' }">
         <form [formGroup]="formLeito" (ngSubmit)="salvar()">

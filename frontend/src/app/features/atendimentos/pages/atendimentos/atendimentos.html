@@ -912,14 +912,14 @@
                             class="flex justify-center gap-2"
                         >
 
-                            @if (!atendimento.data_saida) {
+                            <p-button
+                                icon="pi pi-eye"
+                                [outlined]="true"
+                                size="small"
+                                (onClick)="abrirDetalhes(atendimento)"
+                            />
 
-                                <p-button
-                                    icon="pi pi-eye"
-                                    [outlined]="true"
-                                    size="small"
-                                    (onClick)="abrirDetalhes(atendimento)"
-                                />
+                            @if (!atendimento.data_saida) {
 
                                 <p-button
                                     icon="pi pi-pencil"
@@ -941,15 +941,6 @@
                                     [outlined]="true"
                                     size="small"
                                     (onClick)="darAlta(atendimento)"
-                                />
-
-                            } @else {
-
-                                <p-button
-                                    (onClick)="abrirDetalhes(atendimento)"
-                                    icon="pi pi-file"
-                                    [outlined]="true"
-                                    size="small"
                                 />
 
                             }

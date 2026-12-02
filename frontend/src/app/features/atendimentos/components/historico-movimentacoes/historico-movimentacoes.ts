@@ -8,6 +8,7 @@ interface ConfiguracaoMovimentacao {
   titulo: string;
   icone: string;
   classe: string;
+  card: string;
 }
 
 
@@ -28,25 +29,29 @@ export class HistoricoMovimentacoes {
     entrada: {
       titulo: 'Entrada hospitalar',
       icone: 'pi pi-sign-in',
-      classe: 'bg-[#E5F4FD] text-[#046096]'
+      classe: 'bg-[#E5F4FD] text-[#046096]',
+      card: 'bg-white border-gray-200'
     },
 
     transferencia: {
       titulo: 'Transferência',
-      icone: 'pi pi-arrows-h',
-      classe: 'bg-[#FFEFDC] text-[#DE6D10]'
+      icone: 'pi pi-arrow-right-arrow-left',
+      classe: 'bg-[#FFEFDC] text-[#DE6D10]',
+      card: 'bg-white border-gray-200'
     },
 
     alteracao_status: {
       titulo: 'Alteração de status',
       icone: 'pi pi-pencil',
-      classe: 'bg-[#F0E8FD] text-[#5201BF]'
+      classe: 'bg-[#F0E8FD] text-[#5201BF]',
+      card: 'bg-white border-gray-200'
     },
 
     alta: {
       titulo: 'Alta hospitalar',
       icone: 'pi pi-check-circle',
-      classe: 'bg-[#E7F7EF] text-[#0CA358]'
+      classe: 'bg-[#E7F7EF] text-[#0CA358]',
+      card: 'bg-[#F3FBF6] border-[#CDEEDB]'
     }
   }
 

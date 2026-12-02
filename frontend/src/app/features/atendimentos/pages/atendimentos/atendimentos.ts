@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -30,6 +30,7 @@ import { PacienteResponse } from '../../../pacientes/models/paciente.models';
 import { LeitoService } from '../../../leitos/services/leito.service';
 import { LeitoResponse } from '../../../leitos/models/leito.models';
 import { HistoricoMovimentacoes } from '../../components/historico-movimentacoes/historico-movimentacoes';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -54,7 +55,7 @@ import { HistoricoMovimentacoes } from '../../components/historico-movimentacoes
   templateUrl: './atendimentos.html',
   styleUrl: './atendimentos.scss',
 })
-export class Atendimentos implements OnInit {
+export class Atendimentos implements OnInit, OnDestroy {
 
   // SERVICES
   private atendimentoService = inject(AtendimentoService);
@@ -63,6 +64,7 @@ export class Atendimentos implements OnInit {
   private leitoService = inject(LeitoService);
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
+  private requisicaoHistorico?: Subscription;
 
 
   // DADOS
@@ -192,6 +194,10 @@ export class Atendimentos implements OnInit {
   ngOnInit(): void {
     this.carregarSetores();
     this.atualizarDados();
+  }
+
+  ngOnDestroy(): void {
+    this.requisicaoHistorico?.unsubscribe();
   }
 
 
@@ -403,6 +409,7 @@ export class Atendimentos implements OnInit {
 
   // DETALHES
   abrirDetalhes(atendimento: AtendimentoResponse) {
+    this.resetarHistorico();
     this.atendimentoSelecionado.set(atendimento);
     this.visibleDetalhes = true;
   }
@@ -502,13 +509,17 @@ export class Atendimentos implements OnInit {
   movimentacoes = signal<MovimentacaoAtendimentoResponse[]>([]);
   carregandoHistorico = signal(false);
   erroHistorico = signal('');
+  abaDetalhes = signal<'geral' | 'historico'>('geral')
 
   carregarMovimentacoes(atendimentoId: number) {
+
+    this.requisicaoHistorico?.unsubscribe();
     this.movimentacoes.set([])
     this.erroHistorico.set('')
     this.carregandoHistorico.set(true)
 
-    this.atendimentoService.listarMovimentacoes(atendimentoId).subscribe({
+    this.requisicaoHistorico =
+      this.atendimentoService.listarMovimentacoes(atendimentoId).subscribe({
       next: (historicoMovimentacoes) => {
         this.movimentacoes.set(historicoMovimentacoes)
         this.carregandoHistorico.set(false)
@@ -523,5 +534,32 @@ export class Atendimentos implements OnInit {
         this.carregandoHistorico.set(false)
       }
     })
+  }
+
+
+  trocarAbasDetalhes(aba: string | number | undefined) {
+
+    if (aba !== 'geral' && aba !== 'historico') {
+      return;
+    }
+
+    this.abaDetalhes.set(aba);
+
+    if (aba == 'historico') {
+      const atendimento = this.atendimentoSelecionado();
+
+      if (atendimento) {
+        this.carregarMovimentacoes(atendimento.id);
+      }
+    }
+  }
+
+  
+  resetarHistorico() {
+    this.requisicaoHistorico?.unsubscribe();
+    this.abaDetalhes.set('geral')
+    this.movimentacoes.set([]);
+    this.erroHistorico.set('')
+    this.carregandoHistorico.set(false);
   }
 }

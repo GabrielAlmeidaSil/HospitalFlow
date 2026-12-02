@@ -1,1 +1,111 @@
-<p>historico-movimentacoes works!</p>
+<section class="py-3">
+
+    <h3 class="font-semibold mb-5">
+        Movimentações do atendimento
+    </h3>
+
+    @for (item of movimentacoes(); track item.id) {
+        
+        <div class="relative flex gap-4 pb-6">
+
+            @if (!$last) {
+                <div class="absolute left-5 top-10 bottom-0 w-px bg-gray-200"></div>
+            }
+
+            <!-- ICONE -->
+            <div 
+                class="rounded-full w-10 h-10 shrink-0 flex items-center justify-center"
+                [class]="configuracoes[item.tipo].classe"
+            >
+                <i [class]="configuracoes[item.tipo].icone"></i>
+            </div>
+
+            <!-- INFORMAÇÕES -->
+            <div class="flex-1">
+                <h4 class="font-semibold">{{ configuracoes[item.tipo].titulo }}</h4>
+                <p class="text-sm text-gray-500">{{ item.data_movimentacao | date: 'dd/MM/yyyy HH:mm' }}</p>
+
+                <!-- EXERCICIO -->
+                @switch (item.tipo) {
+
+                    @case ('entrada') {
+                        <p>
+                            {{ item.setor_destino?.nome ?? 'Sem setor' }} -
+                            {{ item.leito_destino?.codigo || 'Sem leito' }}
+                        </p>
+                    }
+
+                    @case ('transferencia') {
+                        <div class="flex items-center flex-wrap gap-3 my-2">
+
+                            <div class="border border-gray-200 rounded-lg p-3">
+                                <p class="text-xs text-gray-500">Origem</p>
+                                <p class="font-medium">
+                                    {{ item.setor_origem?.nome ?? 'Sem setor' }}
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    {{ item.leito_origem?.codigo ?? 'Sem leito' }}
+                                </p>
+                            </div>
+
+                            <i class="pi pi-arrow-right text-gray-400"></i>
+
+                            <div class="border border-gray-200 rounded-lg p-3">
+                                <p class="text-xs text-gray-500">Destino</p>
+                                <p class="font-medium">
+                                    {{ item.setor_destino?.nome ?? 'Sem setor' }}
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    {{ item.leito_destino?.codigo ?? 'Sem leito' }}
+                                </p>
+                            </div>
+
+                        </div>
+                    }
+
+                    @case ('alteracao_status') {
+                        <div class="flex items-center flex-wrap gap-3 my-2">
+
+                            <span class="bg-gray-100 rounded-lg px-3 py-1 text-sm">
+                                {{ item.status_anterior
+                                    ? statusLabels[item.status_anterior]
+                                    : 'Sem status anterior' }}
+                            </span>
+
+                            <i class="pi pi-arrow-right text-gray-400"></i>
+
+                            <span class="bg-[#E5F4FD] text-[#046096] rounded-lg px-3 py-1 text-sm">
+                                {{ statusLabels[item.status_novo] }}
+                            </span>
+
+                        </div>
+                    }
+
+                    @case ('alta') {
+                        <div class="my-2">
+                            <p class="font-medium text-[#0CA358]">
+                                Atendimento encerrado.
+                            </p>
+
+                            <p class="text-sm text-gray-500">
+                                Última alocação:
+                                {{ item.setor_origem?.nome ?? 'Sem setor' }} -
+                                {{ item.leito_origem?.codigo ?? 'Sem leito' }}
+                            </p>
+                        </div>
+                    }
+                }
+
+                <!-- USUÁRIO -->
+                <p class="text-sm text-gray-500 mt-2">
+                    <i class="pi pi-user me-1"></i>
+                    {{ item.usuario.nome }}
+                </p>
+            </div>
+        </div>
+    } @empty {
+        <div class="text-center text-gray-500 py-8">
+            Nenhuma movimentação registrada
+        </div>
+    }
+</section>

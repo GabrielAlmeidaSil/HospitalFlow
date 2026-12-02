@@ -69,20 +69,24 @@
         header="Detalhes do Atendimento"
         [modal]="true"
         [(visible)]="visibleDetalhes"
-        [style]="{ width: '90vw', maxWidth: '28rem' }"
+        [style]="{ width: '90vw', maxWidth: '40rem' }"
+        (onHide)="resetarHistorico()"
     >
         @if (atendimentoSelecionado(); as atendimento) {
             <!-- <div class="grid grid-cols-2 gap-4">
                
             </div> -->
-            <p-tabs value="0">
+            <p-tabs 
+                [value]="abaDetalhes()"
+                (valueChange)="trocarAbasDetalhes($event)"
+            >
                 <p-tablist>
-                    <p-tab value="0">Informações gerais</p-tab>
-                    <p-tab value="1">Histórico de movimentações</p-tab>
+                    <p-tab value="geral">Informações gerais</p-tab>
+                    <p-tab value="historico">Histórico de movimentações</p-tab>
                 </p-tablist>
 
                 <p-tabpanels>
-                    <p-tabpanel value="0">
+                    <p-tabpanel value="geral">
                         <div class="grid grid-cols-2 gap-4">
                              <div class="col-span-2">
                     <p class="text-sm text-gray-500">Paciente</p>
@@ -126,8 +130,20 @@
                         </div>
                     </p-tabpanel>
 
-                    <p-tabpanel value="1">
-                        <app-historico-movimentacoes [movimentacoes]="movimentacoes()"></app-historico-movimentacoes>
+                    <p-tabpanel value="historico">
+                        @if (abaDetalhes() === 'historico') {
+                            @if (carregandoHistorico()) {
+                                <div class="flex flex-col items-center gap-3 py-8">
+                                    <i class="pi pi-spin pi-spinner text-3xl text-[#046096]"></i>
+
+                                    <p class="text-gray-500">Carregando movimentações...</p>                                        
+                                </div>
+                            } @else if (erroHistorico()) {
+                                <p class="text-red-600 py-4">{{ erroHistorico() }}</p>
+                            } @else {
+                                <app-historico-movimentacoes [movimentacoes]="movimentacoes()"></app-historico-movimentacoes>
+                            }
+                        }
                     </p-tabpanel>
                 </p-tabpanels>
             </p-tabs>
@@ -930,6 +946,7 @@
                             } @else {
 
                                 <p-button
+                                    (onClick)="abrirDetalhes(atendimento)"
                                     icon="pi pi-file"
                                     [outlined]="true"
                                     size="small"

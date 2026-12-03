@@ -23,7 +23,8 @@ from exceptions import (
     OcorrenciaNaoEncontrada,
     OcorrenciaNaoEstaAberta, 
     OcorrenciaNaoEstaEmResolucao,
-    UsuarioNaoResponsavelPelaOcorrencia
+    UsuarioNaoResponsavelPelaOcorrencia,
+    PeriodoInvalido
 )
 
 from routes.usuario import router as usuario_router
@@ -34,6 +35,7 @@ from routes.paciente import router as paciente_router
 from routes.atendimento import router as atendimento_router
 from routes.dashboard import router as dashboard_router
 from routes.ocorrencia import router as ocorrencia_router
+from routes.relatorio import router as relatorio_router
 
 app = FastAPI(
     title="HospitalFlow API",
@@ -262,6 +264,15 @@ def nao_responsavel_ocorrenci(request: Request, exc: UsuarioNaoResponsavelPelaOc
         }
     )
 
+@app.exception_handler(PeriodoInvalido)
+def periodo_relatorio_invalido(request: Request, exc: PeriodoInvalido):
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": "A data inicial não pode ser posterior à data final."
+        }
+    )
+
 
 
 app.include_router(usuario_router)
@@ -272,3 +283,4 @@ app.include_router(paciente_router)
 app.include_router(atendimento_router)
 app.include_router(dashboard_router)
 app.include_router(ocorrencia_router)
+app.include_router(relatorio_router)

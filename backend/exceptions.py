@@ -63,3 +63,6 @@ class OcorrenciaNaoEstaEmResolucao(Exception):
 
 class UsuarioNaoResponsavelPelaOcorrencia(Exception):
     pass
+
+class PeriodoInvalido(Exception):
+    pass

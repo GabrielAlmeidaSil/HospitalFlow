@@ -7,6 +7,8 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DecimalPipe } from '@angular/common';
 import { forkJoin } from 'rxjs';
+import { EvolucaoAtendimentos } from '../../components/evolucao-atendimentos/evolucao-atendimentos';
+import { TransferenciasPorSetor } from '../../components/transferencias-por-setor/transferencias-por-setor';
 
 
 @Component({
@@ -15,7 +17,9 @@ import { forkJoin } from 'rxjs';
     TabsModule,
     FormsModule,
     ButtonModule,
-    DecimalPipe
+    DecimalPipe,
+    EvolucaoAtendimentos,
+    TransferenciasPorSetor
   ],
   templateUrl: './relatorios.html',
   styleUrl: './relatorios.scss',

@@ -7,7 +7,7 @@ export interface ResumoRelatorioResponse {
 
 
 export interface EvolucaoAtendimentosResponse {
-    dia: number;
+    dia: string;
     entradas: number;
     altas: number;
 }

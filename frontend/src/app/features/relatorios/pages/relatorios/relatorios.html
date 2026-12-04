@@ -141,6 +141,15 @@
                     </p>
                 }
 
+
+                <!-- GRÁFICOS -->
+                <div class="grid grid-cols-1 xl:grid-cols-5 gap-4 mt-6">
+                    <app-evolucao-atendimentos class="block min-w-0 xl:col-span-3" [dados]="evolucaoAtendimentos()"/>
+
+                    <app-transferencias-por-setor class="block min-w-0 xl:col-span-2" [dados]="transferenciasPorSetor()"/>
+                </div>
+
+
                 <!-- OCORRÊNCIAS -->
                 <p-tabpanel value="1">
                     <p>DAQUI A POUCO TELA DE OCORRENCIAS</p>

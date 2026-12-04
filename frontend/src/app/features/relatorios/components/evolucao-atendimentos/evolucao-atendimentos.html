@@ -1,0 +1,28 @@
+<div class="border border-gray-200 rounded-xl p-5">
+
+    <h2 class="text-lg font-semibold">
+        Evolução de entradas e altas
+    </h2>
+
+    <p class="text-sm text-gray-500 mt-1 mb-5">
+        Movimentação hospitalar durante o período selecionado.
+    </p>
+
+    @if (dados().length > 0) {
+
+        <p-chart
+            type="line"
+            [data]="dadosGrafico()"
+            [options]="opcoes"
+            [style]="{ height: '280px' }"
+        />
+
+    } @else {
+
+        <div class="text-center text-gray-500 py-10">
+            Nenhum dado disponível.
+        </div>
+
+    }
+
+</div>

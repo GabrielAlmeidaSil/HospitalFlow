@@ -21,61 +21,63 @@
             
             <p-tabpanels>
 
-                <!-- FILTROS ATENDIMENTOS -->
-                <div class="flex flex-wrap items-end gap-4 mt-5">
+                <!-- ATENDIMENTOS -->
+                <p-tabpanel value="0">
 
-                    <div class="flex flex-col gap-1 flex-1">
-                        <label class="text-sm text-gray-600">Data Inicial</label>
+                    <!-- FILTROS ATENDIMENTOS -->
+                    <div class="flex flex-wrap items-end gap-4 mt-5">
 
-                        <input 
-                            type="date"
-                            [ngModel]="dataInicio()"
-                            (ngModelChange)="dataInicio.set($event)"
+                        <div class="flex flex-col gap-1 flex-1">
+                            <label class="text-sm text-gray-600">Data Inicial</label>
+
+                            <input 
+                                type="date"
+                                [ngModel]="dataInicio()"
+                                (ngModelChange)="dataInicio.set($event)"
+                                [disabled]="carregandoResumo()"
+                                class="border border-gray-300 rounded-lg p-2" 
+                            />
+                        </div>
+
+                        <div class="flex flex-col gap-1 flex-1">
+                            <label class="text-sm text-gray-600">
+                                Data final
+                            </label>
+
+                            <input
+                                type="date"
+                                [ngModel]="dataFim()"
+                                (ngModelChange)="dataFim.set($event)"
+                                [disabled]="carregandoResumo()"
+                                class="border border-gray-300 rounded-lg p-2"
+                            />
+                        </div>
+
+                        <p-button
+                            label="Aplicar filtros"
+                            icon="pi pi-filter"
+                            [loading]="carregandoResumo()"
                             [disabled]="carregandoResumo()"
-                            class="border border-gray-300 rounded-lg p-2" 
+                            (onClick)="carregarResumo()"
+                            styleClass="bg-[#012059] border-[#012059]"
+                        />
+
+                        <p-button
+                            label="Limpar"
+                            icon="pi pi-refresh"
+                            (onClick)="limparFiltros()"
+                            styleClass="bg-[#fff] text-[#000] border-[#012059]"
                         />
                     </div>
-
-                    <div class="flex flex-col gap-1 flex-1">
-                        <label class="text-sm text-gray-600">
-                            Data final
-                        </label>
-
-                        <input
-                            type="date"
-                            [ngModel]="dataFim()"
-                            (ngModelChange)="dataFim.set($event)"
-                            [disabled]="carregandoResumo()"
-                            class="border border-gray-300 rounded-lg p-2"
-                        />
-                    </div>
-
-                    <p-button
-                        label="Aplicar filtros"
-                        icon="pi pi-filter"
-                        [loading]="carregandoResumo()"
-                        [disabled]="carregandoResumo()"
-                        (onClick)="carregarResumo()"
-                        styleClass="bg-[#012059] border-[#012059]"
-                    />
-
-                    <p-button
-                        label="Limpar"
-                        icon="pi pi-refresh"
-                        (onClick)="limparFiltros()"
-                        styleClass="bg-[#fff] text-[#000] border-[#012059]"
-                    />
-                </div>
                 
 
-                <!-- CARDS ATENDIMENTOS -->
-                @if (carregandoResumo()) {
-                    <div class="flex justify-center items-center gap-3 py-10">
-                        <i class="pi pi-spin pi-spinner text-[#046096]"></i>
-                        <span>Carregando relatório...</span>
-                    </div>
-                } @else if (resumoRelatorio(); as resumo) {
-                    <p-tabpanel value="0">
+                    <!-- CARDS ATENDIMENTOS -->
+                    @if (carregandoResumo()) {
+                        <div class="flex justify-center items-center gap-3 py-10">
+                            <i class="pi pi-spin pi-spinner text-[#046096]"></i>
+                            <span>Carregando relatório...</span>
+                        </div>
+                    } @else if (resumoRelatorio(); as resumo) {
                         <div class="grid grid-cols-2 xl:grid-cols-4 my-6 md:my-10 gap-4">
                             <div class="border rounded-xl border-gray-200">
                                 <div class="flex flex-col sm:flex-row p-4 sm:p-6">
@@ -134,20 +136,21 @@
                                 </div>
                             </div>
                         </div>
-                    </p-tabpanel>
-                } @else {
-                    <p class="text-center text-gray-500 py-10">
-                        Nenhum resumo disponível.
-                    </p>
-                }
+                    } @else {
+                        <p class="text-center text-gray-500 py-10">
+                            Nenhum resumo disponível.
+                        </p>
+                    }
 
 
-                <!-- GRÁFICOS -->
-                <div class="grid grid-cols-1 xl:grid-cols-5 gap-4 mt-6">
-                    <app-evolucao-atendimentos class="block min-w-0 xl:col-span-3" [dados]="evolucaoAtendimentos()"/>
+                    <!-- GRÁFICOS -->
+                    <div class="grid grid-cols-1 xl:grid-cols-5 gap-4 mt-6">
+                        <app-evolucao-atendimentos class="block min-w-0 xl:col-span-3" [dados]="evolucaoAtendimentos()"/>
 
-                    <app-transferencias-por-setor class="block min-w-0 xl:col-span-2" [dados]="transferenciasPorSetor()"/>
-                </div>
+                        <app-transferencias-por-setor class="block min-w-0 xl:col-span-2" [dados]="transferenciasPorSetor()"/>
+                    </div>
+
+                </p-tabpanel>
 
 
                 <!-- OCORRÊNCIAS -->

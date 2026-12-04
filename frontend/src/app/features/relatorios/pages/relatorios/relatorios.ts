@@ -30,12 +30,12 @@ export class Relatorios implements OnInit {
     {
       icon: 'pi pi-wave-pulse',
       title: 'Atendimentos',
-      value: 0
+      value: '0'
     },
     {
       icon: 'pi pi-exclamation-triangle',
       title: 'Ocorrências',
-      value: 1
+      value: '1'
     }
   ]
 

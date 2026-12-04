@@ -13,3 +13,9 @@ class EvolucaoAtendimentosRespostas(BaseModel):
     dia: date
     entradas: int
     altas: int
+
+
+class TransferenciasPorsetorResposta(BaseModel):
+    setor_id: int
+    setor: str
+    total: int

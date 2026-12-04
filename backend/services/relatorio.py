@@ -5,26 +5,36 @@ from sqlalchemy.orm import Session
 from models.atendimento import AtendimentoDB
 from models.movimentacao_atendimento import MovimentacaoAtendimentoDB, TipoMovimentacao
 from exceptions import PeriodoInvalido
+from models.setor import SetorDB
+
+
+def _montar_periodo(
+        data_inicio: date, data_fim: date
+    ) -> tuple[datetime, datetime]:
+
+        if data_inicio > data_fim:
+            raise PeriodoInvalido()
+    
+        fuso = ZoneInfo("America/Sao_Paulo")
+    
+        inicio = datetime.combine(
+            data_inicio,
+            time.min,
+            tzinfo=fuso
+        )
+    
+        fim = datetime.combine(
+            data_fim + timedelta(days=1),
+            time.min,
+            tzinfo=fuso
+        )
+
+        return inicio, fim
 
 
 def resumo_relatorio_atendimentos_service(db: Session, data_inicio: date, data_fim: date):
 
-    if data_inicio > data_fim:
-        raise PeriodoInvalido()
-
-    fuso = ZoneInfo("America/Sao_Paulo")
-
-    inicio = datetime.combine(
-        data_inicio,
-        time.min,
-        tzinfo=fuso
-    )
-
-    fim = datetime.combine(
-        data_fim + timedelta(days=1),
-        time.min,
-        tzinfo=fuso
-    )
+    inicio, fim = _montar_periodo(data_inicio, data_fim)    
 
     comando = select(
         func.count(AtendimentoDB.id).filter(
@@ -69,23 +79,14 @@ def resumo_relatorio_atendimentos_service(db: Session, data_inicio: date, data_f
     }
 
 
-def evolucao_atendimentos_service(db: Session, data_inicio: date, data_fim: date):
-    if data_inicio > data_fim:
-        raise PeriodoInvalido()
+def evolucao_atendimentos_service(
+    db: Session,
+    data_inicio: date,
+    data_fim: date
+):
 
-    fuso = ZoneInfo("America/Sao_Paulo")
+    inicio, fim = _montar_periodo(data_inicio, data_fim)
 
-    inicio = datetime.combine(
-        data_inicio,
-        time.min,
-        tzinfo=fuso
-    )
-
-    fim = datetime.combine(
-        data_fim + timedelta(days=1),
-        time.min,
-        tzinfo=fuso
-    )
 
     dia_entrada = func.date_trunc(
         "day",
@@ -108,33 +109,97 @@ def evolucao_atendimentos_service(db: Session, data_inicio: date, data_fim: date
         select(
             dia_entrada.label("dia"),
             func.count(AtendimentoDB.id).label("entradas")
-        ).where(
+        )
+        .where(
             AtendimentoDB.data_entrada >= inicio,
             AtendimentoDB.data_entrada < fim
-        ).group_by(dia_entrada).order_by(
-            dia_entrada.asc()
         )
+        .group_by(dia_entrada)
+        .order_by(dia_entrada.asc())
     )
 
     entradas = db.execute(comando_entradas).mappings().all()
 
-
+    
     comando_altas = (
         select(
             dia_saida.label("dia"),
             func.count(AtendimentoDB.id).label("altas")
-        ).where(
+        )
+        .where(
             AtendimentoDB.data_saida >= inicio,
             AtendimentoDB.data_saida < fim
-        ).group_by(dia_saida).order_by(
-            dia_saida.asc()
         )
+        .group_by(dia_saida)
+        .order_by(dia_saida.asc())
     )
 
     altas = db.execute(comando_altas).mappings().all()
 
+    
+    entradas_por_dia = {
+        item["dia"].date(): item["entradas"]
+        for item in entradas
+    }
 
-    entradas_por_dia = {}
+    altas_por_dia = {
+        item["dia"].date(): item["altas"]
+        for item in altas
+    }
 
-    for item in entradas:
-        entradas_por_dia[item["dia"].date()] = item["entradas"]
+    
+    resultado = []
+
+    dia_atual = data_inicio
+
+    while dia_atual <= data_fim:
+
+        resultado.append({
+            "dia": dia_atual,
+            "entradas": entradas_por_dia.get(dia_atual, 0),
+            "altas": altas_por_dia.get(dia_atual, 0)
+        })
+
+        dia_atual += timedelta(days=1)
+
+    return resultado
+
+
+def transferencia_por_setor(
+    db: Session,
+    data_inicio: date,
+    data_fim: date
+):
+
+    inicio, fim = _montar_periodo(data_inicio, data_fim)
+
+    comando = (
+        select(
+            SetorDB.id.label("setor_id"),
+            SetorDB.nome.label("setor"),
+            func.count(
+                MovimentacaoAtendimentoDB.id
+            ).label("total")
+        )
+        .select_from(MovimentacaoAtendimentoDB)
+        .join(
+            SetorDB,
+            MovimentacaoAtendimentoDB.setor_destino_id == SetorDB.id
+        )
+        .where(
+            MovimentacaoAtendimentoDB.tipo == TipoMovimentacao.transferencia,
+            MovimentacaoAtendimentoDB.data_movimentacao >= inicio,
+            MovimentacaoAtendimentoDB.data_movimentacao < fim
+        )
+        .group_by(
+            SetorDB.id,
+            SetorDB.nome
+        )
+        .order_by(
+            func.count(MovimentacaoAtendimentoDB.id).desc(),
+            SetorDB.nome.asc(),
+            SetorDB.id.asc()
+        )
+    )
+
+    return db.execute(comando).mappings().all()

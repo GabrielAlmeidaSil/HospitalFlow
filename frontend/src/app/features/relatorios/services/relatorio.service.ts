@@ -1,8 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { ResumoRelatorioResponse } from '../models/relatorio.models';
 import { HttpClient } from '@angular/common/http';
-import { EvolucaoAtendimentosResponse } from '../models/relatorio.models';
-import { TransferenciasPorsetorResponse } from '../models/relatorio.models';
+import { 
+  ResumoRelatorioResponse, 
+  EvolucaoAtendimentosResponse, 
+  TransferenciasPorsetorResponse,
+  RelatorioOcorrenciaResponse
+} from '../models/relatorio.models';
+
 
 @Injectable({
   providedIn: 'root',
@@ -13,6 +17,8 @@ export class RelatorioService {
 
   private apiUrl = 'http://127.0.0.1:8000/relatorios'
 
+
+  //RELATÓRIOS ATENDIMENTOS
   resumo(data_inicio: string, data_fim: string) {
     return this.http.get<ResumoRelatorioResponse>(
       `${this.apiUrl}/atendimentos/resumo`,
@@ -32,6 +38,15 @@ export class RelatorioService {
       `${this.apiUrl}/atendimentos/transferencias-por-setor`,
       {params: {data_inicio, data_fim} }
     )
+  }
+
+
+  //RELATÓRIOS OCORRÊNCIAS
+  ocorrencias(data_inicio: string, data_fim: string) {
+    return this.http.get<RelatorioOcorrenciaResponse>(
+      `${this.apiUrl}/ocorrencias`,
+      {params: {data_inicio, data_fim}}
+    );
   }
 
 }

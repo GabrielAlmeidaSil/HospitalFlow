@@ -12,64 +12,66 @@
 
     <!-- MUDAR VISUALIZAÇÃO -->
     <div class="card mt-5">
-        <p-tabs value="0">
+        <p-tabs 
+            [value]="abaAtiva()"
+            (valueChange)="trocarAba($event)"
+        >
             <p-tablist>
                 @for (tab of tabs; track tab.value) {
                     <p-tab [value]="tab.value"> <i [class]="tab.icon"></i> {{ tab.title }}</p-tab>
                 }
             </p-tablist>
+
+            <!-- FILTROS -->
+            <div class="flex flex-wrap items-end gap-4 mt-5">
+
+                <div class="flex flex-col gap-1 flex-1">
+                    <label class="text-sm text-gray-600">Data Inicial</label>
+
+                    <input 
+                        type="date"
+                        [ngModel]="dataInicio()"
+                        (ngModelChange)="dataInicio.set($event)"
+                        [disabled]="carregandoResumo()"
+                        class="border border-gray-300 rounded-lg p-2" 
+                    />
+                </div>
+
+                <div class="flex flex-col gap-1 flex-1">
+                    <label class="text-sm text-gray-600">
+                        Data final
+                    </label>
+
+                    <input
+                        type="date"
+                        [ngModel]="dataFim()"
+                        (ngModelChange)="dataFim.set($event)"
+                        [disabled]="carregandoResumo()"
+                        class="border border-gray-300 rounded-lg p-2"
+                    />
+                </div>
+
+                <p-button
+                    label="Aplicar filtros"
+                    icon="pi pi-filter"
+                    [loading]="carregandoResumo()"
+                    [disabled]="carregandoResumo()"
+                    (onClick)="carregarRelatorio()"
+                    styleClass="bg-[#012059] border-[#012059]"
+                />
+
+                <p-button
+                    label="Limpar"
+                    icon="pi pi-refresh"
+                    (onClick)="limparFiltros()"
+                    styleClass="bg-[#fff] text-[#000] border-[#012059]"
+                />
+            </div>
             
             <p-tabpanels>
 
                 <!-- ATENDIMENTOS -->
-                <p-tabpanel value="0">
-
-                    <!-- FILTROS ATENDIMENTOS -->
-                    <div class="flex flex-wrap items-end gap-4 mt-5">
-
-                        <div class="flex flex-col gap-1 flex-1">
-                            <label class="text-sm text-gray-600">Data Inicial</label>
-
-                            <input 
-                                type="date"
-                                [ngModel]="dataInicio()"
-                                (ngModelChange)="dataInicio.set($event)"
-                                [disabled]="carregandoResumo()"
-                                class="border border-gray-300 rounded-lg p-2" 
-                            />
-                        </div>
-
-                        <div class="flex flex-col gap-1 flex-1">
-                            <label class="text-sm text-gray-600">
-                                Data final
-                            </label>
-
-                            <input
-                                type="date"
-                                [ngModel]="dataFim()"
-                                (ngModelChange)="dataFim.set($event)"
-                                [disabled]="carregandoResumo()"
-                                class="border border-gray-300 rounded-lg p-2"
-                            />
-                        </div>
-
-                        <p-button
-                            label="Aplicar filtros"
-                            icon="pi pi-filter"
-                            [loading]="carregandoResumo()"
-                            [disabled]="carregandoResumo()"
-                            (onClick)="carregarResumo()"
-                            styleClass="bg-[#012059] border-[#012059]"
-                        />
-
-                        <p-button
-                            label="Limpar"
-                            icon="pi pi-refresh"
-                            (onClick)="limparFiltros()"
-                            styleClass="bg-[#fff] text-[#000] border-[#012059]"
-                        />
-                    </div>
-                
+                <p-tabpanel [value]="0">
 
                     <!-- CARDS ATENDIMENTOS -->
                     @if (carregandoResumo()) {
@@ -154,8 +156,21 @@
 
 
                 <!-- OCORRÊNCIAS -->
-                <p-tabpanel value="1">
-                    <p>DAQUI A POUCO TELA DE OCORRENCIAS</p>
+                <p-tabpanel [value]="1">
+
+                    @if (carregandoResumo()) {
+                        <div class="flex justify-center items-center gap-3 py-10">
+                            <i class="pi pi-spin pi-spinner text-[#046096]"></i>
+                            <span>Carregando relatório...</span>
+                        </div>
+                    } @else if (relatorioOcorrencias(); as relatorio) {
+                        <app-relatorio-ocorrencias [dados]="relatorio" />
+                    } @else {
+                        <p class="text-center text-gray-500 py-10">
+                            Nenhum relatório disponível.
+                        </p>
+                    }
+
                 </p-tabpanel>
             
             </p-tabpanels>

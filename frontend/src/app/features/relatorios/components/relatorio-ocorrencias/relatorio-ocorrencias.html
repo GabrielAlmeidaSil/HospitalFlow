@@ -1,0 +1,177 @@
+<section>
+
+    <!-- INDICADORES -->
+
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 my-6 md:my-10">
+
+        <!-- REGISTRADAS -->
+
+        <div class="border border-gray-200 rounded-xl p-5">
+
+            <i class="pi pi-list p-2 bg-[#E5F4FD]
+                text-[#046096] text-3xl rounded-xl">
+            </i>
+
+            <h3 class="font-medium mt-3">
+                Ocorrências registradas
+            </h3>
+
+            <p class="font-bold text-4xl mt-2">
+                {{ dados().resumo.registradas }}
+            </p>
+
+        </div>
+
+
+        <!-- RESOLVIDAS -->
+
+        <div class="border border-gray-200 rounded-xl p-5">
+
+            <i class="pi pi-check-circle p-2 bg-[#EAF7EF]
+                text-[#199B59] text-3xl rounded-xl">
+            </i>
+
+            <h3 class="font-medium mt-3">
+                Ocorrências resolvidas
+            </h3>
+
+            <p class="font-bold text-4xl mt-2">
+                {{ dados().resumo.resolvidas }}
+            </p>
+
+        </div>
+
+
+        <!-- TEMPO MÉDIO -->
+
+        <div class="border border-gray-200 rounded-xl p-5">
+
+            <i class="pi pi-clock p-2 bg-[#EEE7FD]
+                text-[#6E27D7] text-3xl rounded-xl">
+            </i>
+
+            <h3 class="font-medium mt-3">
+                Tempo médio de resolução
+            </h3>
+
+            <p class="font-bold text-4xl mt-2">
+
+                @if (dados().resumo.tempo_medio_resolucao_horas !== null) {
+
+                    {{ dados().resumo.tempo_medio_resolucao_horas
+                        | number:'1.1-1' }} h
+
+                } @else {
+
+                    —
+
+                }
+
+            </p>
+
+        </div>
+
+
+        <!-- CRÍTICAS -->
+
+        <div class="border border-gray-200 rounded-xl p-5">
+
+            <i class="pi pi-exclamation-triangle p-2 bg-[#FDECEC]
+                text-[#DC2626] text-3xl rounded-xl">
+            </i>
+
+            <h3 class="font-medium mt-3">
+                Críticas registradas
+            </h3>
+
+            <p class="font-bold text-4xl mt-2">
+                {{ dados().resumo.criticas_registradas }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- GRÁFICOS -->
+
+    <div class="grid grid-cols-1 xl:grid-cols-5 gap-4 mt-6">
+
+        <!-- PRIORIDADES -->
+
+        <div class="border border-gray-200 rounded-xl
+            p-5 min-w-0 xl:col-span-2">
+
+            <h2 class="text-lg font-semibold">
+                Distribuição por prioridade
+            </h2>
+
+            <p class="text-sm text-gray-500 mt-1 mb-5">
+                Ocorrências registradas por nível de prioridade.
+            </p>
+
+            @if (dados().resumo.registradas > 0) {
+
+                <p-chart
+                    type="doughnut"
+                    [data]="graficoPrioridades()"
+                    [options]="opcoesPrioridades"
+                    [style]="{ height: '280px' }"
+                />
+
+            } @else {
+
+                <div class="flex flex-col items-center
+                    justify-center h-[280px] text-gray-400 gap-3">
+
+                    <i class="pi pi-chart-pie text-4xl"></i>
+
+                    <p>Nenhuma ocorrência no período.</p>
+
+                </div>
+
+            }
+
+        </div>
+
+
+        <!-- SETORES -->
+
+        <div class="border border-gray-200 rounded-xl
+            p-5 min-w-0 xl:col-span-3">
+
+            <h2 class="text-lg font-semibold">
+                Ocorrências por setor
+            </h2>
+
+            <p class="text-sm text-gray-500 mt-1 mb-5">
+                Quantidade de ocorrências registradas por setor.
+            </p>
+
+            @if (dados().por_setor.length > 0) {
+
+                <p-chart
+                    type="bar"
+                    [data]="graficoSetores()"
+                    [options]="opcoesSetores"
+                    [style]="{ height: '280px' }"
+                />
+
+            } @else {
+
+                <div class="flex flex-col items-center
+                    justify-center h-[280px] text-gray-400 gap-3">
+
+                    <i class="pi pi-chart-bar text-4xl"></i>
+
+                    <p>Nenhuma ocorrência no período.</p>
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</section>

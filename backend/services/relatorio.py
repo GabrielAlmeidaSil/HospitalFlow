@@ -6,8 +6,10 @@ from models.atendimento import AtendimentoDB
 from models.movimentacao_atendimento import MovimentacaoAtendimentoDB, TipoMovimentacao
 from exceptions import PeriodoInvalido
 from models.setor import SetorDB
+from models.ocorrencia import OcorrenciaDB, PrioridadeOcorrencia
 
 
+""" RELATÓRIO ATENDIMENTOS """
 def _montar_periodo(
         data_inicio: date, data_fim: date
     ) -> tuple[datetime, datetime]:
@@ -203,3 +205,120 @@ def transferencia_por_setor(
     )
 
     return db.execute(comando).mappings().all()
+
+
+""" RELATÓRIO OCORRÊNCIAS """
+def relatorio_ocorrencias_service(
+    db: Session,
+    data_inicio: date,
+    data_fim: date
+):
+
+    inicio, fim = _montar_periodo(data_inicio, data_fim)
+
+    # RESUMO DAS OCORRÊNCIAS
+
+    comando_resumo = select(
+
+        func.count(OcorrenciaDB.id).filter(
+            OcorrenciaDB.data_abertura >= inicio,
+            OcorrenciaDB.data_abertura < fim
+        ).label("registradas"),
+
+        func.count(OcorrenciaDB.id).filter(
+            OcorrenciaDB.data_resolucao >= inicio,
+            OcorrenciaDB.data_resolucao < fim
+        ).label("resolvidas"),
+
+        func.avg(
+            extract(
+                "epoch",
+                OcorrenciaDB.data_resolucao -
+                OcorrenciaDB.data_abertura
+            ) / 3600.0
+        ).filter(
+            OcorrenciaDB.data_resolucao >= inicio,
+            OcorrenciaDB.data_resolucao < fim
+        ).label("tempo_medio_resolucao_horas"),
+
+        func.count(OcorrenciaDB.id).filter(
+            OcorrenciaDB.data_abertura >= inicio,
+            OcorrenciaDB.data_abertura < fim,
+            OcorrenciaDB.prioridade == PrioridadeOcorrencia.critica
+        ).label("criticas_registradas")
+
+    )
+
+    resumo = db.execute(comando_resumo).mappings().one()
+
+
+    # OCORRÊNCIAS POR PRIORIDADE
+
+    comando_prioridade = (
+        select(
+            OcorrenciaDB.prioridade.label("prioridade"),
+            func.count(OcorrenciaDB.id).label("total")
+        )
+        .where(
+            OcorrenciaDB.data_abertura >= inicio,
+            OcorrenciaDB.data_abertura < fim
+        )
+        .group_by(OcorrenciaDB.prioridade)
+    )
+
+    prioridades = db.execute(
+        comando_prioridade
+    ).mappings().all()
+
+    prioridades_dict = {
+        item["prioridade"]: item["total"]
+        for item in prioridades
+    }
+
+    por_prioridade = [
+        {
+            "prioridade": prioridade,
+            "total": prioridades_dict.get(prioridade, 0)
+        }
+        for prioridade in PrioridadeOcorrencia
+    ]
+
+
+    # OCORRÊNCIAS POR SETOR
+
+    comando_setores = (
+        select(
+            SetorDB.id.label("setor_id"),
+            SetorDB.nome.label("setor"),
+            func.count(OcorrenciaDB.id).label("total")
+        )
+        .select_from(OcorrenciaDB)
+        .join(
+            SetorDB,
+            OcorrenciaDB.setor_id == SetorDB.id
+        )
+        .where(
+            OcorrenciaDB.data_abertura >= inicio,
+            OcorrenciaDB.data_abertura < fim
+        )
+        .group_by(
+            SetorDB.id,
+            SetorDB.nome
+        )
+        .order_by(
+            func.count(OcorrenciaDB.id).desc(),
+            SetorDB.nome.asc(),
+            SetorDB.id.asc()
+        )
+    )
+
+    por_setor = db.execute(
+        comando_setores
+    ).mappings().all()
+
+
+    return {
+        "resumo": dict(resumo),
+        "por_prioridade": por_prioridade,
+        "por_setor": por_setor
+    }

@@ -23,7 +23,8 @@ def criar_usuario_service(db: Session, dados: CriarUsuario):
     novo_usuario = UsuarioDB(
         nome=dados.nome,
         email=dados.email,
-        senha_hash=senha_hash
+        senha_hash=senha_hash,
+        funcao=dados.funcao.value
     )
 
     db.add(novo_usuario)

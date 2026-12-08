@@ -24,7 +24,8 @@ from exceptions import (
     OcorrenciaNaoEstaAberta, 
     OcorrenciaNaoEstaEmResolucao,
     UsuarioNaoResponsavelPelaOcorrencia,
-    PeriodoInvalido
+    PeriodoInvalido,
+    AcessoNegado
 )
 
 from routes.usuario import router as usuario_router
@@ -270,6 +271,15 @@ def periodo_relatorio_invalido(request: Request, exc: PeriodoInvalido):
         status_code=422,
         content={
             "detail": "A data inicial não pode ser posterior à data final."
+        }
+    )
+
+@app.exception_handler(AcessoNegado)
+async def acesso_negado(request: Request, exc: AcessoNegado):
+    return JSONResponse(
+        status_code=403,
+        content={
+            "detail": "Você não possui permissão para realizar esta operação."
         }
     )
 

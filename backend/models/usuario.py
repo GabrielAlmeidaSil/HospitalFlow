@@ -1,7 +1,12 @@
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
-
+from enum import Enum
 from database import Base
+
+class FuncaoUsuario(str, Enum):
+    administrador = "administrador"
+    operador = "operador"
+    gestor = "gestor"
 
 
 class UsuarioDB(Base):
@@ -28,6 +33,6 @@ class UsuarioDB(Base):
 
     funcao: Mapped[str] = mapped_column(
         String(20), 
-        default="operador",
-        server_default="operador"
+        default=FuncaoUsuario.operador.value,
+        server_default=FuncaoUsuario.operador.value
     )

@@ -66,3 +66,6 @@ class UsuarioNaoResponsavelPelaOcorrencia(Exception):
 
 class PeriodoInvalido(Exception):
     pass
+
+class AcessoNegado(Exception):
+    pass

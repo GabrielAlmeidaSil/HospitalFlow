@@ -1,16 +1,77 @@
 <section>
-    <div>
-        <h1 class="text-2xl md:text-3xl font-medium">Operações Hospitalares</h1>
-        <p class="text-gray-500 mt-1">Visão geral em tempo real da operação do hospital.</p>
-    </div>
 
-    <div>
-        <app-card-status [resumo]="resumo()"></app-card-status>
+    <!-- CABEÇALHO DO DASHBOARD -->
 
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-            <app-ocupacao-leitos [ocupacaoSetores]="ocupacaoPorSetores()"></app-ocupacao-leitos>
-            <app-ocorrencias-recentes [atendimentosRecentes]="atendimentosRecentes()"></app-ocorrencias-recentes>
-            <app-status-setores [distribuicao]="distribuicaoAtendimentos()"></app-status-setores>
+    <div class="flex flex-col md:flex-row md:items-center 
+        justify-between gap-4 mb-6">
+
+        <div>
+            <h1 class="text-2xl md:text-3xl font-medium">
+                Operações Hospitalares
+            </h1>
+
+            <p class="text-gray-500 mt-1">
+                Visão geral da operação do hospital.
+            </p>
+        </div>
+
+        <div class="flex flex-col md:items-end gap-1" aria-live="polite">
+            @if (atualizacaoInterrompida()) {
+                <span class="text-red-600 text-sm">
+                    <i class="pi pi-exclamation-circle"></i>
+                    Atualização interrompida
+                </span>
+            } @else if (atualizando()) {
+                <span class="text-[#046096] text-sm">
+                    <i class="pi pi-spin pi-spinner"></i>
+                    Atualizando...
+                </span>
+            } @else if (falhaAtualizacao()) {
+                <span class="text-orange-500 text-sm">
+                    <i class="pi pi-exclamation-triangle"></i>
+                    Falha na atualização
+                </span>
+            } @else {
+                <span class="flex items-center gap-2 
+                    text-[#199B59] text-sm">
+
+                    <span class="w-2 h-2 rounded-full 
+                        bg-[#199B59]">
+                    </span>
+                    Atualização automática
+                </span>
+            }
+            @if (ultimaAtualizacao(); as ultima) {
+                <span class="text-xs text-gray-500">
+                    Última atualização: {{ ultima | date:'HH:mm:ss' }}
+                </span>
+            }
         </div>
     </div>
+
+    @if (atualizacaoInterrompida()) {
+        <p class="text-center text-gray-500 py-10">
+            Não foi possível manter o acesso ao Dashboard.
+        </p>
+    } @else if (ultimaAtualizacao()) {
+        <div>
+            <app-card-status [resumo]="resumo()"/>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                <app-ocupacao-leitos [ocupacaoSetores]="ocupacaoPorSetores()"/>
+                <app-ocorrencias-recentes [atendimentosRecentes]="atendimentosRecentes()"/>
+                <app-status-setores [distribuicao]="distribuicaoAtendimentos()"/>
+            </div>
+        </div>
+    } @else if (falhaAtualizacao()) {
+        <p class="text-center text-gray-500 py-10">
+            Não foi possível carregar o Dashboard.
+        </p>
+    } @else {
+        <div class="flex justify-center items-center gap-3 py-10">
+            <i class="pi pi-spin pi-spinner text-[#046096]"></i>
+
+            <span>Carregando Dashboard...</span>
+        </div>
+    }
 </section>

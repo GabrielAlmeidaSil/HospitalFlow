@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from database import get_db
-from schemas.pacientes import CriarPaciente, RespostaPaciente, AtualizarPaciente, AlterarSituacaoPaciente, ResumoPacientes, RespostaPacienteListagem
+from schemas.pacientes import CriarPaciente, RespostaPaciente, AtualizarPaciente, AlterarSituacaoPaciente, ResumoPacientes, RespostaPaginadaPacientes
 from services.paciente_service import criar_paciente_service, listar_pacientes_service, atualizar_paciente_service, alterar_situacao_paciente_service, resumo_pacientes_service
 
 
@@ -24,12 +24,20 @@ def criar_paciente(dados: CriarPaciente, db: Session = Depends(get_db)):
     )
 
 
-@router.get("/", response_model=list[RespostaPacienteListagem])
-def listar_pacientes(busca: str | None = None, ativo: bool | None = None, db: Session = Depends(get_db)):
+@router.get("/", response_model=RespostaPaginadaPacientes)
+def listar_pacientes(
+        busca: str | None = None, 
+        ativo: bool | None = None, 
+        db: Session = Depends(get_db),
+        pagina: int = Query(default=1, ge=1), 
+        tamanho_pagina: int = Query(default=10, ge=1, le=100)
+    ):
     return listar_pacientes_service(
         db=db,
         busca=busca,
-        ativo=ativo
+        ativo=ativo,
+        pagina=pagina,
+        tamanho_pagina=tamanho_pagina
     )
 
 

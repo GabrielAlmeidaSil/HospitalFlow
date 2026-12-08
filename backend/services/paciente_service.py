@@ -4,6 +4,7 @@ from schemas.pacientes import CriarPaciente, AtualizarPaciente
 from models.paciente import PacienteDB
 from models.atendimento import AtendimentoDB
 from exceptions import CpfPacienteJaExiste, PacienteNaoExiste
+from math import ceil
 
 
 def criar_paciente_service(db: Session, dados: CriarPaciente):
@@ -29,7 +30,42 @@ def criar_paciente_service(db: Session, dados: CriarPaciente):
     return novo_paciente
 
 
-def listar_pacientes_service(db: Session, busca: str | None = None, ativo: bool | None = None):
+def listar_pacientes_service(
+        db: Session, 
+        busca: str | None = None, 
+        ativo: bool | None = None,
+        pagina: int = 1,
+        tamanho_pagina: int = 10
+    ):
+
+    offset = (pagina - 1) * tamanho_pagina
+
+    filtros = []
+
+    if busca:
+        filtros.append(
+            or_(
+                PacienteDB.nome.ilike(f"%{busca}%"),
+                PacienteDB.cpf.ilike(f"%{busca}%")
+            )
+        )
+    
+    if ativo is not None:
+        filtros.append(
+            PacienteDB.ativo == ativo
+        )
+
+    comando_total = (
+        select(func.count(PacienteDB.id))
+        .where(*filtros)
+    )
+
+    total = db.scalar(comando_total)
+
+    total_paginas = ceil(total / tamanho_pagina)
+
+
+
     comando = (
         select(PacienteDB, AtendimentoDB)
         .outerjoin(
@@ -43,22 +79,17 @@ def listar_pacientes_service(db: Session, busca: str | None = None, ativo: bool 
             selectinload(AtendimentoDB.setor),
             selectinload(AtendimentoDB.leito)
         )
+        .where(*filtros)
+        .order_by(
+            PacienteDB.nome.asc(),
+            PacienteDB.id.asc()
+        )
+        .limit(tamanho_pagina)
+        .offset(offset)
     )
 
-    if busca:
-        comando = comando.where(
-            or_(
-                PacienteDB.nome.ilike(f"%{busca}%"),
-                PacienteDB.cpf.ilike(f"%{busca}%")
-            )
-        )
-
-    if ativo is not None:
-        comando = comando.where(
-            PacienteDB.ativo == ativo
-        )
-
     resultado = db.execute(comando).all()
+
 
     pacientes = []
 
@@ -73,7 +104,14 @@ def listar_pacientes_service(db: Session, busca: str | None = None, ativo: bool 
             "atendimento_atual": atendimento
         })
 
-    return pacientes     
+
+    return {
+        "items": pacientes,
+        "total": total,
+        "pagina": pagina,
+        "tamanho_pagina": tamanho_pagina,
+        "total_paginas": total_paginas
+    }   
 
 
 

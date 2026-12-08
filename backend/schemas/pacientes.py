@@ -74,6 +74,8 @@ class AtendimentoAtualPaciente(BaseModel):
     setor: SetorAtualPaciente | None
     leito: LeitoAtualPaciente | None
 
+    model_config = ConfigDict(from_attributes=True)
+
 
 class RespostaPacienteListagem(BaseModel):
     id: int
@@ -84,3 +86,11 @@ class RespostaPacienteListagem(BaseModel):
     atendimento_atual: AtendimentoAtualPaciente | None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class RespostaPaginadaPacientes(BaseModel):
+    items: list[RespostaPacienteListagem]
+    total: int
+    pagina: int
+    tamanho_pagina: int
+    total_paginas: int

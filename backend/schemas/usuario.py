@@ -11,7 +11,7 @@ class CriarUsuario(BaseModel):
 class RespostaUsuario(BaseModel):
     id: int
     nome: str 
-    email: str 
+    email: str
     funcao: FuncaoUsuario
 
     model_config = ConfigDict(from_attributes=True)

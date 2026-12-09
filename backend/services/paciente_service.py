@@ -65,7 +65,6 @@ def listar_pacientes_service(
     total_paginas = ceil(total / tamanho_pagina)
 
 
-
     comando = (
         select(PacienteDB, AtendimentoDB)
         .outerjoin(

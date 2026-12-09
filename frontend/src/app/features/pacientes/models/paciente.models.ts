@@ -48,6 +48,8 @@ export interface AtualizarPacienteRequest {
 export interface FiltrosPaciente {
     busca?: string;
     ativo?: boolean;
+    paginas?: number;
+    total_pagina?: number;
 }
 
 export interface ResumoPacientesResponse {

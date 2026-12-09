@@ -6,6 +6,7 @@ from models.setor import SetorDB
 from exceptions import SetorInativo, SetorNaoEncontrado, OcorrenciaNaoEncontrada, OcorrenciaNaoEstaAberta, OcorrenciaNaoEstaEmResolucao, UsuarioNaoResponsavelPelaOcorrencia
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
+from math import ceil
 
 def criar_ocorrencia_service(db: Session, dados: CriarOcorrencia, usuario_id: int):
     setor = db.get(SetorDB, dados.setor_id)
@@ -36,20 +37,18 @@ def listar_ocorrencia_service(
         busca: str | None = None,
         setor_id: int | None = None,
         prioridade: PrioridadeOcorrencia | None = None,
-        status: StatusOcorrencia | None = None
+        status: StatusOcorrencia | None = None,
+        pagina: int = 1,
+        tamanho_pagina: int = 10
     ):
 
-    comando = (
-        select(OcorrenciaDB)
-        .options(
-            selectinload(OcorrenciaDB.setor),
-            selectinload(OcorrenciaDB.criado_por),
-            selectinload(OcorrenciaDB.responsavel)
-        )
-    )
+    offset = ( pagina - 1 ) * tamanho_pagina
 
-    if busca: 
-        comando = comando.where(
+    filtros = []
+
+
+    if busca:
+        filtros.append(
             or_(
                 OcorrenciaDB.titulo.ilike(f"%{busca}%"),
                 OcorrenciaDB.descricao.ilike(f"%{busca}%")
@@ -57,26 +56,54 @@ def listar_ocorrencia_service(
         )
 
     if setor_id is not None:
-        comando = comando.where(
+        filtros.append(
             OcorrenciaDB.setor_id == setor_id
         )
 
     if prioridade is not None:
-        comando = comando.where(
+        filtros.append(
             OcorrenciaDB.prioridade == prioridade
         )
 
     if status is not None:
-        comando = comando.where(
+        filtros.append(
             OcorrenciaDB.status == status
         )
 
-    comando = comando.order_by(
-        OcorrenciaDB.data_abertura.desc(),
-        OcorrenciaDB.id.desc()
+
+    comando_total = (
+        select(func.count(OcorrenciaDB.id))
+        .where(*filtros)
     )
 
-    return db.scalars(comando).all()
+    total = db.scalar(comando_total)
+
+    total_paginas = ceil(total / tamanho_pagina)
+
+
+    comando = (
+        select(OcorrenciaDB)
+        .options(
+            selectinload(OcorrenciaDB.setor),
+            selectinload(OcorrenciaDB.criado_por),
+            selectinload(OcorrenciaDB.responsavel)
+        ).where(*filtros).order_by(
+            OcorrenciaDB.data_abertura.desc(),
+            OcorrenciaDB.id.desc()
+        )
+        .limit(tamanho_pagina)
+        .offset(offset)
+    )
+
+    ocorrencias = db.scalars(comando).all()
+
+    return {
+        "items": ocorrencias,
+        "total": total,
+        "pagina": pagina,
+        "tamanho_pagina": tamanho_pagina,
+        "total_paginas": total_paginas
+    }
 
 
 def assumir_ocorrencia_service(db: Session, ocorrencia_id: int, usuario_id: int):

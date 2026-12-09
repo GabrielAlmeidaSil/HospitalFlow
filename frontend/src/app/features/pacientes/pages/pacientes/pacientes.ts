@@ -31,7 +31,10 @@ export class Pacientes implements OnInit {
   busca = signal('');
   carregando = signal(false);
   situacaoSelecionada = signal<boolean | null>(null);
-  pacientes = signal<PacienteListagemResponse[]>([])
+  pacientes = signal<PacienteListagemResponse[]>([]);
+  pagina = signal(1);
+  tamanhoPagina = signal(10);
+  totalRegistro = signal(0);
 
   //INJECAO DE SERVICES
   private pacienteService = inject(Paciente)
@@ -181,7 +184,10 @@ export class Pacientes implements OnInit {
   listarPacientes() {
     this.carregando.set(true);
 
-    const filtros: FiltrosPaciente = {};
+    const filtros: FiltrosPaciente = {
+      paginas: this.pagina(),
+      total_pagina: this.tamanhoPagina()
+    };
 
     const busca = this.busca().trim();
 
@@ -196,9 +202,10 @@ export class Pacientes implements OnInit {
     }
 
     this.pacienteService.listar(filtros).subscribe({
-      next: (pacientes) => {
-        this.pacientes.set(pacientes);
-        this.carregando.set(false)
+      next: (resultado) => {
+        this.pacientes.set(resultado.items);
+        this.totalRegistro.set(resultado.total);
+        this.carregando.set(false);
       },
 
       error: (erro) => {

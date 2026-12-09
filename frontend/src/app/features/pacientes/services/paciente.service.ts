@@ -8,6 +8,7 @@ import {
   ResumoPacientesResponse,
   PacienteListagemResponse
 } from '../models/paciente.models';
+import { RespostaPaginada } from '../../../shared/models/paginacao.model';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +22,7 @@ export class Paciente {
   listar(filtros: FiltrosPaciente = {}) {
     const params: Record<
       string,
-      string | boolean
+      string | boolean | number 
     > = {};
 
     if (filtros.busca) {
@@ -32,7 +33,10 @@ export class Paciente {
       params['ativo'] = filtros.ativo
     }
 
-    return this.http.get<PacienteListagemResponse[]>(
+    params['pagina'] = filtros.paginas ?? 1;
+    params['tamanho_pagina'] = filtros.total_pagina ?? 10;
+
+    return this.http.get<RespostaPaginada<PacienteListagemResponse>>(
       `${this.apiUrl}/`,
       { params }
     );

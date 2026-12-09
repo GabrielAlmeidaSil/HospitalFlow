@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CriarOcorrenciaRequest, FiltrosOcorrencia, ResolverOcorrenciaRequest, ResumoOcorrenciasResponse } from '../models/ocorrencias.models';
 import { OcorrenciaResponse } from '../models/ocorrencias.models';
+import { RespostaPaginada } from '../../../shared/models/paginacao.model';
 
 @Injectable({
   providedIn: 'root',
@@ -37,7 +38,7 @@ export class OcorrenciasService {
       params['status'] = filtros.status;
     }
 
-    return this.http.get<OcorrenciaResponse[]>(
+    return this.http.get<RespostaPaginada<OcorrenciaResponse>>(
       `${this.apiUrl}/`,
       { params }
     );

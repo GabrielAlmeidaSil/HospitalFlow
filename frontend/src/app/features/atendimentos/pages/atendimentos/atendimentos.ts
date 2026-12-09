@@ -326,9 +326,9 @@ export class Atendimentos implements OnInit, OnDestroy {
 
 
   carregarPacientesAtivos() {
-    this.pacienteService.listar({ ativo: true }).subscribe({
+    this.pacienteService.listar({ ativo: true, total_pagina: 100 }).subscribe({
       next: (pacientes) => {
-        this.pacientes.set(pacientes);
+        this.pacientes.set(pacientes.items);
       },
       error: (erro) => {
         console.error('Erro ao carregar pacientes: ', erro);

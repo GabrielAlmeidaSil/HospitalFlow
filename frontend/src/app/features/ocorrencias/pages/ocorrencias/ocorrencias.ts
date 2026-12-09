@@ -117,7 +117,7 @@ export class Ocorrencias implements OnInit {
 
     this.ocorrenciaService.listar(filtros).subscribe({
       next: (ocorrencias) => {
-        this.ocorrencias.set(ocorrencias);
+        this.ocorrencias.set(ocorrencias.items);
         this.carregando.set(false);
       },
 

@@ -94,24 +94,13 @@
         <!-- BUSCA -->
         <p-iconfield iconPosition="left" class="flex-1 min-w-56">
             <p-inputicon class="pi pi-search" />
-            <input type="text" pInputText placeholder="Buscar por nome ou CPF..." class="w-full" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="listarPacientes()" />
+            <input type="text" pInputText placeholder="Buscar por nome ou CPF..." class="w-full" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="aplicarFiltros()" />
         </p-iconfield>
-
-        <!-- SETOR E STATUS VOLTAM QUANDO ATENDIMENTO ESTIVER PRONTOS -->
-        <!-- <div class="flex flex-col gap-1 flex-1 min-w-40">
-            <label class="text-sm text-gray-600">Setor</label>
-            <p-select [options]="setores" optionLabel="nome" optionValue="id" [ngModel]="setorSelecionado()" (ngModelChange)="setorSelecionado.set($event)" placeholder="Todos os setores" [showClear]="true" class="w-full" />
-        </div>
-
-        <div class="flex flex-col gap-1 flex-1 min-w-40">
-            <label class="text-sm text-gray-600">Status</label>
-            <p-select [options]="statusOpcoes" optionLabel="nome" optionValue="valor" [ngModel]="statusSelecionado()" (ngModelChange)="statusSelecionado.set($event)" class="w-full" />
-        </div> -->
 
         <!-- SITUAÇÃO DO CADASTRO -->
         <div class="flex flex-col gap-1 flex-1 min-w-40">
             <label class="text-sm text-gray-600">Situação</label>
-            <p-select [options]="situacaoOpcoes" optionLabel="nome" optionValue="valor" [ngModel]="situacaoSelecionada()" (ngModelChange)="situacaoSelecionada.set($event); listarPacientes()" class="w-full" />
+            <p-select [options]="situacaoOpcoes" optionLabel="nome" optionValue="valor" [ngModel]="situacaoSelecionada()" (ngModelChange)="situacaoSelecionada.set($event); aplicarFiltros()" class="w-full" />
         </div>
 
 
@@ -129,8 +118,13 @@
             [value]="pacientes()"
             [loading]="carregando()"
             [paginator]="true"
-            [rows]="8"
-            [rowsPerPageOptions]="[8, 16, 24]"
+            [rows]="tamanhoPagina()"
+            [rowsPerPageOptions]="[10, 20, 30]"
+            [totalRecords]="totalRegistro()"
+            [first]="(pagina() - 1) * tamanhoPagina()"
+            [lazy]="true"
+            [lazyLoadOnInit]="false"
+            (onLazyLoad)="carregarPagina($event)"
             [showCurrentPageReport]="true"
             currentPageReportTemplate="Exibindo {first} a {last} de {totalRecords} pacientes"
             [tableStyle]="{ 'min-width': '60rem' }"

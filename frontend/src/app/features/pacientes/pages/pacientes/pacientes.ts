@@ -5,7 +5,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { TableModule } from 'primeng/table';
+import { TableModule, TableLazyLoadEvent } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { Paciente } from '../../services/paciente.service';
 import { CriarPacienteRequest, FiltrosPaciente, PacienteResponse, ResumoPacientesResponse, PacienteListagemResponse } from '../../models/paciente.models';
@@ -70,7 +70,7 @@ export class Pacientes implements OnInit {
 
 
   ngOnInit(): void {
-    this.atualizarDados()
+    this.atualizarDados();
   }
 
   atualizarDados() {
@@ -215,6 +215,23 @@ export class Pacientes implements OnInit {
       }
 
     });
+  }
+
+  carregarPagina(evento: TableLazyLoadEvent) {
+    const first = evento.first ?? 0;
+    const rows = evento.rows ?? this.tamanhoPagina();
+
+    const paginaCalculada = Math.floor( first / rows ) + 1;
+
+    this.pagina.set(paginaCalculada);
+    this.tamanhoPagina.set(rows);
+
+    this.listarPacientes();
+  }
+
+  aplicarFiltros() {
+    this.pagina.set(1);
+    this.listarPacientes();
   }
 
 

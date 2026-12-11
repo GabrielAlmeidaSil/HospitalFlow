@@ -37,6 +37,7 @@ from routes.atendimento import router as atendimento_router
 from routes.dashboard import router as dashboard_router
 from routes.ocorrencia import router as ocorrencia_router
 from routes.relatorio import router as relatorio_router
+from config import settings
 
 app = FastAPI(
     title="HospitalFlow API",

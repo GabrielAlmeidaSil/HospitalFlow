@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { SetorResponse } from '../models/setor.models';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -8,7 +9,7 @@ import { SetorResponse } from '../models/setor.models';
 export class Setor {
   private http = inject(HttpClient)
 
-  private apiUrl = 'http://127.0.0.1:8000/setores'
+   private apiUrl = `${environment.apiUrl}/setores`;
 
   listarSetores() {
     return this.http.get<SetorResponse[]>(

@@ -1,17 +1,21 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { LoginRequest, LoginResponse, UsuarioResponse } from '../models/auth.models';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Auth {
   private http = inject(HttpClient)
+
+  private apiUrl = `${environment.apiUrl}/auth`;
+
   private readonly tokenKey = 'hospitalflow_token';
 
   login(dados: LoginRequest) {
     return this.http.post<LoginResponse>(
-      'http://127.0.0.1:8000/auth/login',
+      `${this.apiUrl}/login`,
       dados
     );
   }
@@ -34,7 +38,7 @@ export class Auth {
 
   obter_usuario_atual() {
     return this.http.get<UsuarioResponse>(
-      'http://127.0.0.1:8000/auth/me'
+      `${this.apiUrl}/me`
     )
   }
 }

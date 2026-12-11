@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { CriarOcorrenciaRequest, FiltrosOcorrencia, ResolverOcorrenciaRequest, ResumoOcorrenciasResponse } from '../models/ocorrencias.models';
 import { OcorrenciaResponse } from '../models/ocorrencias.models';
 import { RespostaPaginada } from '../../../shared/models/paginacao.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ import { RespostaPaginada } from '../../../shared/models/paginacao.model';
 export class OcorrenciasService {
 
   private http = inject(HttpClient)
-  private apiUrl = 'http://127.0.0.1:8000/ocorrencias'
+  private apiUrl = `${environment.apiUrl}/ocorrencias`;
 
   resumo() {
     return this.http.get<ResumoOcorrenciasResponse>(

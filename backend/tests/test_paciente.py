@@ -38,3 +38,32 @@ def test_nome_invalido(dados_paciente):
 
     with pytest.raises(ValidationError):
         CriarPaciente(**dados_paciente)
+
+
+def test_cpf_duplicado(client):
+    dados = {
+        "nome": "João Silva",
+        "cpf": "12345678901",
+        "data_nascimento": "2000-05-10"
+    }
+
+    primeira_resposta = client.post("/pacientes/", json=dados)
+
+    assert primeira_resposta.status_code == 201
+
+    segunda_resposta = client.post("/pacientes/", json=dados)
+
+    assert segunda_resposta.status_code == 409
+
+
+def test_criar_paciente_invalido(client):
+    dados = {
+        "nome": "oi",
+        "cpf": "12345678901",
+        "data_nascimento": "2000-05-10"
+    }
+
+    resposta_pessoa = client.post("/pacientes/", json=dados)
+
+    assert resposta_pessoa.status_code == 422
+

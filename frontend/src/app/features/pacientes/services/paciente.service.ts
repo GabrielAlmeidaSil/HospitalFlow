@@ -9,6 +9,7 @@ import {
   PacienteListagemResponse
 } from '../models/paciente.models';
 import { RespostaPaginada } from '../../../shared/models/paginacao.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +18,7 @@ export class Paciente {
 
   private http = inject(HttpClient)
 
-  private apiUrl = 'http://127.0.0.1:8000/pacientes';
+  private apiUrl = `${environment.apiUrl}/pacientes`;
 
   listar(filtros: FiltrosPaciente = {}) {
     const params: Record<

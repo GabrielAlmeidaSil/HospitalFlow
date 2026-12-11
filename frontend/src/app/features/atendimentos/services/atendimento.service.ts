@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FiltrosAtendimento, ResumoAtendimentosResponse } from '../models/atendimento.models';
 import { AtendimentoResponse, CriarAtendimentoRequest, AlterarStatusAtendimentoRequest, TransferirAtendimentoRequest, MovimentacaoAtendimentoResponse } from '../models/atendimento.models';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ export class AtendimentoService {
 
   private http = inject(HttpClient)
 
-  private apiUrl = 'http://127.0.0.1:8000/atendimentos'
+  private apiUrl = `${environment.apiUrl}/atendimentos`;
 
 
   listar(filtros: FiltrosAtendimento = {}) {

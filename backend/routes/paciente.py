@@ -4,11 +4,14 @@ from database import get_db
 from schemas.pacientes import CriarPaciente, RespostaPaciente, AtualizarPaciente, AlterarSituacaoPaciente, ResumoPacientes, RespostaPacienteListagem
 from schemas.paginacao import RespostaPaginada
 from services.paciente_service import criar_paciente_service, listar_pacientes_service, atualizar_paciente_service, alterar_situacao_paciente_service, resumo_pacientes_service
+from dependencies import get_current_user, exigir_funcoes
+from models.usuario import FuncaoUsuario
 
 
 router = APIRouter(
     prefix="/pacientes",
-    tags=["Pacientes"]
+    tags=["Pacientes"],
+    dependencies=[Depends(get_current_user)]
 )
 
 
@@ -17,7 +20,7 @@ def resumo_pacientes(db: Session = Depends(get_db)):
     return resumo_pacientes_service(db=db)
 
 
-@router.post("/", status_code=201, response_model=RespostaPaciente)
+@router.post("/", status_code=201, response_model=RespostaPaciente, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador")))])
 def criar_paciente(dados: CriarPaciente, db: Session = Depends(get_db)):
     return criar_paciente_service(
         db=db,

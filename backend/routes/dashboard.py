@@ -3,11 +3,13 @@ from sqlalchemy.orm import Session
 from schemas.dashboard import ResumoDashboard, OcupacaoPorSetor, DistribuicaoAtendimentos, AtendimentosRecentes
 from services.dashboard import resumo_dashboard_service, ocupacao_setores_service, distribuicao_atendimentos_service, atendimentos_recentes_service
 from database import get_db
+from dependencies import get_current_user
 
 
 router = APIRouter(
     prefix="/dashboard",
-    tags=["Dashboard"]
+    tags=["Dashboard"],
+    dependencies=[Depends(get_current_user)]
 )
 
 @router.get("/resumo", response_model=ResumoDashboard)

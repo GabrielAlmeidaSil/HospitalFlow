@@ -3,13 +3,16 @@ from fastapi import APIRouter, Depends
 from schemas.leito import CriarLeito, RespostaLeito, AtualizarLeito, AlterarSituacaoLeito, StatusLeito, ResumoLeitos
 from services.leito_service import criar_leito_service, listar_leitos_service, atualizar_leito_service, alterar_situacao_leito_service, resumo_leitos_service
 from database import get_db
+from dependencies import get_current_user, exigir_funcoes
+from models.usuario import FuncaoUsuario
 
 router = APIRouter(
     prefix="/leitos",
-    tags=["Leitos"]
+    tags=["Leitos"],
+    dependencies=[Depends(get_current_user)]
 )
 
-@router.post("/", status_code=201, response_model=RespostaLeito)
+@router.post("/", status_code=201, response_model=RespostaLeito, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador")))])
 def criar_leito(dados: CriarLeito, db: Session = Depends(get_db)):
 
     novo_leito = criar_leito_service(

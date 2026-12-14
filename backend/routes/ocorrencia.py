@@ -7,13 +7,16 @@ from dependencies import get_current_user
 from sqlalchemy.orm import Session
 from database import get_db
 from models.ocorrencia import PrioridadeOcorrencia, StatusOcorrencia
+from dependencies import get_current_user, exigir_funcoes
+from models.usuario import FuncaoUsuario
 
 router = APIRouter(
     prefix="/ocorrencias",
-    tags=["Ocorrências"]
+    tags=["Ocorrências"],
+    dependencies=[Depends(get_current_user)]
 )
 
-@router.post("/", status_code=201, response_model=RespostaOcorrencia)
+@router.post("/", status_code=201, response_model=RespostaOcorrencia, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador")))])
 def criar_ocorrencia(dados: CriarOcorrencia, db: Session = Depends(get_db), usuario_atual: UsuarioDB = Depends(get_current_user)):
     return criar_ocorrencia_service(
         db=db,

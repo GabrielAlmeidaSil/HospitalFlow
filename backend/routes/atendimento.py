@@ -23,7 +23,7 @@ router = APIRouter(
     ]
 )
 
-@router.post("/", status_code=201, response_model=RespostaAtendimento)
+@router.post("/", status_code=201, response_model=RespostaAtendimento, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador")))])
 def criar_atendimento(dados: CriarAtendimento, db: Session = Depends(get_db), usuario_atual: UsuarioDB = Depends(exigir_funcoes(FuncaoUsuario.administrador, FuncaoUsuario.operador))):
     return criar_atendimento_service(
         db=db,

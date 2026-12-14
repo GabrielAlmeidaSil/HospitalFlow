@@ -1,0 +1,40 @@
+name: hospitalflow-compose
+
+services:
+
+  hospitalflow-db:
+    image: postgres:18
+    env_file:
+      - path: ./backend/.env.postgres.docker
+        format: raw
+    volumes:
+      - hospitalflow_pg18_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "hospitalflow", "-d", "hospitalflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  hospitalflow-api:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env.docker
+        format: raw
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      hospitalflow-db:
+        condition: service_healthy
+
+  hospitalflow-front:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      hospitalflow-api:
+        condition: service_started
+        restart: true
+
+volumes:
+  hospitalflow_pg18_data:
+    external: true

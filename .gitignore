@@ -1,19 +1,23 @@
 # Python
-__pycache__/
-*.pyc
 venv/
 .venv/
+__pycache__/
+*.pyc
+.pytest_cache/
 
-# Environment
-.env
-
-# Angular / Node
+# Angular
 node_modules/
 dist/
+.angular/
 
-# IDE
-.vscode/
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+!.env.*.example
 
-# OS
-.DS_Store
-Thumbs.db
+# Logs e backups
+*.log
+*.dump
+*.backup
+*.sql.bak

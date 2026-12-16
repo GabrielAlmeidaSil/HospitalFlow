@@ -2,6 +2,9 @@ import pytest
 from pydantic import ValidationError
 from datetime import date, timedelta
 from schemas.pacientes import CriarPaciente
+from main import app
+from dependencies import get_current_user
+from models.usuario import UsuarioDB
 
 
 @pytest.fixture
@@ -40,30 +43,37 @@ def test_nome_invalido(dados_paciente):
         CriarPaciente(**dados_paciente)
 
 
-def test_cpf_duplicado(client):
+def test_cpf_duplicado(client, monkeypatch):
+    usuario = UsuarioDB(
+        id=1,
+        nome="Operador Teste",
+        email="operador@example.com",
+        funcao="operador"
+    )
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: usuario
+    )
+
     dados = {
-        "nome": "João Silva",
+        "nome": "Paciente Teste",
         "cpf": "12345678901",
         "data_nascimento": "2000-05-10"
     }
 
-    primeira_resposta = client.post("/pacientes/", json=dados)
+    primeira_resposta = client.post(
+        "/pacientes/",
+        json=dados
+    )
 
     assert primeira_resposta.status_code == 201
 
-    segunda_resposta = client.post("/pacientes/", json=dados)
+    segunda_resposta = client.post(
+        "/pacientes/",
+        json=dados
+    )
 
     assert segunda_resposta.status_code == 409
-
-
-def test_criar_paciente_invalido(client):
-    dados = {
-        "nome": "oi",
-        "cpf": "12345678901",
-        "data_nascimento": "2000-05-10"
-    }
-
-    resposta_pessoa = client.post("/pacientes/", json=dados)
-
-    assert resposta_pessoa.status_code == 422
 

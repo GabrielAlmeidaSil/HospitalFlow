@@ -18,7 +18,7 @@ router = APIRouter(
     ]
 )
 
-@router.post("/", status_code=201, response_model=RespostaUsuario, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador")))])
+@router.post("/", status_code=201, response_model=RespostaUsuario)
 def criar_usuario(dados: CriarUsuario, db: Session = Depends(get_db)):
     novo_usuario = criar_usuario_service(
         db=db,

@@ -88,7 +88,7 @@ def decodificar_token(request: Request, exc: TokenInvalido):
     return JSONResponse(
         status_code=401,
         content={
-            "detail": "Token inválid"
+            "detail": "Token inválido"
         },
         headers={
             "WWW-Authenticate": "Bearer"
@@ -163,7 +163,7 @@ def paciente_nao_encontrado(request: Request, exc: PacienteNaoExiste):
     return JSONResponse(
         status_code=404,
         content={
-            "detail": "Paciete nao encontrado"
+            "detail": "Paciente não encontrado"
         }
     )
 
@@ -253,7 +253,7 @@ def ocorrencia_nao_resolucao(request: Request, exc: OcorrenciaNaoEstaEmResolucao
     return JSONResponse(
         status_code=409,
         content={
-            "detail": "A ocorrencia nao esta em solucão."
+            "detail": "A ocorrência não está em resolução."
         }
     )
 

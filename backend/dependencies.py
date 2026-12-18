@@ -15,7 +15,7 @@ def get_current_user(
 ) -> UsuarioDB:
 
     if credenciais is None:
-        TokenInvalido()
+        raise TokenInvalido()
     
     token = credenciais.credentials
 
@@ -23,7 +23,7 @@ def get_current_user(
 
     usuario_id = dados.get("sub")
 
-    if not usuario_id:
+    if not usuario:
         raise TokenInvalido()
 
     try:

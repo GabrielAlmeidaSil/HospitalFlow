@@ -7,7 +7,7 @@ from services.atendimento_service import criar_atendimento_service, listar_atend
 from services.movimentacao_atendimento import listar_movimentacoes_service
 from models.usuario import UsuarioDB, FuncaoUsuario
 from dependencies import get_current_user, exigir_funcoes
-from schemas.movimentacao_antedimento import MovimentacaoAtendimentoResposta
+from schemas.movimentacao_atendimento import MovimentacaoAtendimentoResposta
 
 router = APIRouter(
     prefix="/atendimentos",

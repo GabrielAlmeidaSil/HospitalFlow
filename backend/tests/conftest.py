@@ -2,6 +2,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
+from dependencies import get_current_user
+from models.usuario import UsuarioDB, FuncaoUsuario
 
 from database import Base, engine, get_db
 from main import app
@@ -46,3 +48,71 @@ def client(engine_teste):
         finally:
             app.dependency_overrides.pop(get_db, None)
             transacao.rollback()
+
+
+
+#RBAC 
+#OPERADOR 
+@pytest.fixture
+def usuario_operador():
+    return UsuarioDB(
+        id=1,
+        nome="Operador Teste",
+        email="operador@example.com",
+        funcao=FuncaoUsuario.operador.value
+    )
+
+@pytest.fixture
+def client_operador(client, usuario_operador, monkeypatch):
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: usuario_operador
+    )
+
+    return client
+
+
+#ADMINISTRADOR 
+@pytest.fixture
+def usuario_admin():
+    return UsuarioDB(
+        id=2,
+        nome="Admin Teste",
+        email="admin@example.com",
+        funcao=FuncaoUsuario.administrador.value
+    )
+
+@pytest.fixture
+def client_admin(client, usuario_admin, monkeypatch):
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: usuario_admin
+    )
+
+    return client
+
+
+# GESTOR 
+@pytest.fixture
+def usuario_gestor():
+    return UsuarioDB(
+        id=3,
+        nome="Gestor Teste",
+        email="gestor@example.com",
+        funcao=FuncaoUsuario.gestor.value
+    )
+
+@pytest.fixture
+def client_gestor(client, usuario_gestor, monkeypatch):
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: usuario_gestor
+    )
+
+    return client

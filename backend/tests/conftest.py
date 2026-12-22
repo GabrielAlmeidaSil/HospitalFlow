@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from dependencies import get_current_user
 from models.usuario import UsuarioDB, FuncaoUsuario
+from datetime import date
 
 from database import Base, engine, get_db
 from main import app
@@ -48,6 +49,67 @@ def client(engine_teste):
         finally:
             app.dependency_overrides.pop(get_db, None)
             transacao.rollback()
+
+
+#PACIENTES
+@pytest.fixture
+def dados_paciente():
+    return {
+        "nome": "João Silva",
+        "cpf": "12345678901",
+        "data_nascimento": date(2000, 5, 10)
+    }
+
+
+@pytest.fixture
+def dados_paciente_api(dados_paciente):
+    return {
+        **dados_paciente,
+        "data_nascimento": dados_paciente["data_nascimento"].isoformat()
+    }
+
+
+#SETOR
+@pytest.fixture
+def dados_setor():
+    return {
+        "nome": "Enfermaria"
+    }
+
+@pytest.fixture
+def setor_cadastrado(client_admin, dados_setor):
+    resposta = client_admin.post(
+        "/setores/",
+        json=dados_setor
+    )
+
+    assert resposta.status_code == 201, resposta.text
+
+    return resposta.json()
+
+
+#LEITO
+@pytest.fixture
+def dados_leito(setor_cadastrado):
+    return {
+        "codigo": "ENF-01",
+        "setor_id": setor_cadastrado["id"]
+    }
+
+@pytest.fixture
+def leito_cadastrado(client_admin, dados_leito):
+    resposta = client_admin.post(
+        "/leitos/",
+        json=dados_leito
+    )
+
+    assert resposta.status_code == 201, resposta.text
+
+    return resposta.json()
+
+
+
+
 
 
 

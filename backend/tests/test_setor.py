@@ -2,12 +2,6 @@ import pytest
 from schemas.setor import CriarSetor
 from pydantic import ValidationError
 
-@pytest.fixture
-def dados_setor():
-    return {
-        "nome": "Enfermaria"
-    }
-
 
 def test_criar_setor_valido():
     setor = CriarSetor(

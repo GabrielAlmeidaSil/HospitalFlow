@@ -4,26 +4,6 @@ from datetime import date, timedelta
 from schemas.pacientes import CriarPaciente
 
 
-@pytest.fixture
-def dados_paciente():
-    return {
-        "nome": "João Silva",
-        "cpf": "12345678901",
-        "data_nascimento": date(2000, 5, 10)
-    }
-
-
-@pytest.fixture
-def dados_paciente_api(dados_paciente):
-    return {
-        **dados_paciente,
-        "data_nascimento": dados_paciente["data_nascimento"].isoformat()
-    }
-
-
-
-
-
 def test_criar_paciente_valido():
     paciente = CriarPaciente(
         nome="João Silva",

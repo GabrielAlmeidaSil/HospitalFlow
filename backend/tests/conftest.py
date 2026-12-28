@@ -29,26 +29,33 @@ def engine_teste():
 
 
 @pytest.fixture
-def client(engine_teste):
+def conexao(engine_teste):
     with engine_teste.connect() as conexao:
         transacao = conexao.begin()
 
-        def get_db_teste():
-            with Session(
-                bind=conexao,
-                autoflush=False,
-                join_transaction_mode="create_savepoint"
-            ) as db:
-                yield db
-
-        app.dependency_overrides[get_db] = get_db_teste
-
         try:
-            with TestClient(app) as cliente:
-                yield cliente
+            yield conexao
         finally:
-            app.dependency_overrides.pop(get_db, None)
             transacao.rollback()
+
+
+@pytest.fixture
+def client(conexao):
+    def get_db_teste():
+        with Session(
+            bind=conexao,
+            autoflush=False,
+            join_transaction_mode="create_savepoint"
+        ) as db:
+            yield db
+
+    app.dependency_overrides[get_db] = get_db_teste
+
+    try:
+        with TestClient(app) as cliente:
+            yield cliente
+    finally:
+        app.dependency_overrides.pop(get_db, None)
 
 
 #PACIENTES
@@ -67,6 +74,17 @@ def dados_paciente_api(dados_paciente):
         **dados_paciente,
         "data_nascimento": dados_paciente["data_nascimento"].isoformat()
     }
+
+@pytest.fixture
+def paciente_cadastrado(client_admin, dados_paciente_api):
+    resposta = client_admin.post(
+        "/pacientes/",
+        json=dados_paciente_api
+    )
+
+    assert resposta.status_code == 201, resposta.text
+
+    return resposta.json()
 
 
 #SETOR
@@ -107,6 +125,72 @@ def leito_cadastrado(client_admin, dados_leito):
 
     return resposta.json()
 
+@pytest.fixture
+def outro_leito(client_admin):
+    setor = client_admin.post(
+        "/setores/",
+        json={"nome": "UTI"}
+    )
+
+    assert setor.status_code == 201, setor.text
+
+    resposta = client_admin.post(
+        "/leitos/",
+        json={
+            "codigo": "UTI-01",
+            "setor_id": setor.json()["id"]
+        }
+    )
+
+    assert resposta.status_code == 201, resposta.text
+
+    return resposta.json()
+
+
+#ATENDIMENTO
+@pytest.fixture
+def dados_atendimento(paciente_cadastrado, leito_cadastrado):
+    return {
+        "paciente_id": paciente_cadastrado["id"],
+        "setor_id": leito_cadastrado["setor_id"],
+        "leito_id": leito_cadastrado["id"]
+    }
+
+@pytest.fixture
+def atendimento_cadastrado(client_admin, dados_atendimento):
+
+    resposta = client_admin.post(
+        "/atendimentos/",
+        json=dados_atendimento
+    )
+
+    assert resposta.status_code == 201, resposta.text
+
+    return resposta.json()
+
+
+#OCORRÊNCIAS
+@pytest.fixture
+def dados_ocorrencias(setor_cadastrado):
+    return {
+        "titulo": "Monitor com defeito",
+        "descricao": "Monitor do leito apresenta falhas constantes.",
+        "prioridade": "alta",
+        "setor_id": setor_cadastrado["id"]
+    }
+
+@pytest.fixture
+def ocorrencia_cadastrada(client_admin, dados_ocorrencias):
+
+    resposta = client_admin.post(
+        "/ocorrencias/",
+        json=dados_ocorrencias
+    )
+
+    assert resposta.status_code == 201, resposta.text
+
+    return resposta.json() 
+
 
 
 
@@ -138,13 +222,23 @@ def client_operador(client, usuario_operador, monkeypatch):
 
 #ADMINISTRADOR 
 @pytest.fixture
-def usuario_admin():
-    return UsuarioDB(
-        id=2,
+def usuario_admin(conexao):
+    usuario = UsuarioDB(
         nome="Admin Teste",
         email="admin@example.com",
+        senha_hash="hash-de-teste",
         funcao=FuncaoUsuario.administrador.value
     )
+
+    with Session(
+        bind=conexao,
+        expire_on_commit=False,
+        join_transaction_mode="create_savepoint"
+    ) as db:
+        db.add(usuario)
+        db.commit()
+
+    return usuario
 
 @pytest.fixture
 def client_admin(client, usuario_admin, monkeypatch):

@@ -31,6 +31,7 @@ import { LeitoResponse } from '../../../leitos/models/leito.models';
 import { HistoricoMovimentacoes } from '../../components/historico-movimentacoes/historico-movimentacoes';
 import { Subscription } from 'rxjs';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
+import { Auth } from '../../../../core/services/auth';
 
 
 @Component({
@@ -64,6 +65,8 @@ export class Atendimentos implements OnInit, OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private requisicaoHistorico?: Subscription;
   private notificacao = inject(NotificacaoService);
+
+  ehVisitante = inject(Auth).ehVisitante();
 
 
   // DADOS

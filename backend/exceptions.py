@@ -69,3 +69,6 @@ class PeriodoInvalido(Exception):
 
 class AcessoNegado(Exception):
     pass
+
+class VisitanteNaoEncontrado(Exception):
+    pass

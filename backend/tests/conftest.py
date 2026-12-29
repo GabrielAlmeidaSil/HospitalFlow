@@ -272,3 +272,25 @@ def client_gestor(client, usuario_gestor, monkeypatch):
     )
 
     return client
+
+
+# VISITANTE
+@pytest.fixture
+def usuario_visitante():
+    return UsuarioDB(
+        id=4,
+        nome="Visitante Teste",
+        email="visitante@example.com",
+        funcao=FuncaoUsuario.visitante.value
+    )
+
+@pytest.fixture
+def client_visitante(client, usuario_visitante, monkeypatch):
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: usuario_visitante
+    )
+
+    return client

@@ -23,7 +23,7 @@ def get_current_user(
 
     usuario_id = dados.get("sub")
 
-    if not usuario:
+    if not usuario_id:
         raise TokenInvalido()
 
     try:

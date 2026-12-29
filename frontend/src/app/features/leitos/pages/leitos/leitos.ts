@@ -18,6 +18,7 @@ import { CriarLeitoRequest, FiltrosLeito, LeitoResponse, ResumoLeitosResponse, S
 import { Setor } from '../../../setores/services/setor';
 import { SetorResponse } from '../../../setores/models/setor.models';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
+import { Auth } from '../../../../core/services/auth';
 
 @Component({
   selector: 'app-leitos',
@@ -44,6 +45,8 @@ export class Leitos implements OnInit {
   private setorService = inject(Setor);
   private confirmationService = inject(ConfirmationService);
   private notificacao = inject(NotificacaoService);
+
+  ehVisitante = inject(Auth).ehVisitante();
 
   // DADOS QUE VEM DA API/BANCO
   leitos = signal<LeitoResponse[]>([]);

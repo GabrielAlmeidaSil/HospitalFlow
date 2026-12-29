@@ -7,6 +7,7 @@ class FuncaoUsuario(str, Enum):
     administrador = "administrador"
     operador = "operador"
     gestor = "gestor"
+    visitante = "visitante"
 
 
 class UsuarioDB(Base):

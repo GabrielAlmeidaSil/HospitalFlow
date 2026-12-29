@@ -18,6 +18,7 @@ import { FiltrosOcorrencia } from '../../models/ocorrencias.models';
 import { Setor } from '../../../setores/services/setor';
 import { SetorResponse } from '../../../setores/models/setor.models';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
+import { Auth } from '../../../../core/services/auth';
 
 @Component({
   selector: 'app-ocorrencias',
@@ -40,6 +41,8 @@ import { NotificacaoService } from '../../../../core/services/notificacao.servic
 export class Ocorrencias implements OnInit {
 
   private notificacao = inject(NotificacaoService)
+
+  ehVisitante = inject(Auth).ehVisitante();
 
   ocorrenciaService = inject(OcorrenciasService)
   setorService = inject(Setor)

@@ -44,7 +44,7 @@ def listar_ocorrencia(
         tamanho_pagina=tamanho_pagina
     )
 
-@router.patch("/{ocorrencia_id}/assumir", response_model=RespostaOcorrencia)
+@router.patch("/{ocorrencia_id}/assumir", response_model=RespostaOcorrencia, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador"), FuncaoUsuario("gestor")))])
 def assumir_ocorrencia(ocorrencia_id: int, db: Session = Depends(get_db), usuario_atual: UsuarioDB = Depends(get_current_user)):
     return assumir_ocorrencia_service(
         db=db,
@@ -52,7 +52,7 @@ def assumir_ocorrencia(ocorrencia_id: int, db: Session = Depends(get_db), usuari
         usuario_id=usuario_atual.id
     )
 
-@router.patch("/{ocorrencia_id}/resolver", response_model=RespostaOcorrencia)
+@router.patch("/{ocorrencia_id}/resolver", response_model=RespostaOcorrencia, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador"), FuncaoUsuario("gestor")))])
 def resolver_ocorrencia(ocorrencia_id: int, dados: ResolverOcorrencia, db: Session = Depends(get_db), usuario_atual: UsuarioDB = Depends(get_current_user)):
     return resolver_ocorrencia_service(
         db=db,

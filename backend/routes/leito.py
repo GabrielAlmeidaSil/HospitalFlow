@@ -43,7 +43,7 @@ def listar_leitos(
     return leitos
 
 
-@router.patch("/{leito_id}", response_model=RespostaLeito)
+@router.patch("/{leito_id}", response_model=RespostaLeito, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador"), FuncaoUsuario("gestor")))])
 def atualizar_leito(leito_id: int, dados: AtualizarLeito, db: Session = Depends(get_db)):
 
     leito_atualizado = atualizar_leito_service(
@@ -55,7 +55,7 @@ def atualizar_leito(leito_id: int, dados: AtualizarLeito, db: Session = Depends(
     return leito_atualizado
 
 
-@router.patch("/{leito_id}/situacao", response_model=RespostaLeito)
+@router.patch("/{leito_id}/situacao", response_model=RespostaLeito, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador"), FuncaoUsuario("gestor")))])
 def alterar_situacao_leito(leito_id: int, dados: AlterarSituacaoLeito, db: Session = Depends(get_db)):
     nova_situacao_leito = alterar_situacao_leito_service(
         db=db,

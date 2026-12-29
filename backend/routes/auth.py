@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from database import get_db
 from schemas.usuario import LoginUsuario, RespostaLogin, RespostaUsuario
-from services.usuario_service import autenticar_usuario_service
+from services.usuario_service import autenticar_usuario_service, autenticar_visitante_service
 from security import criar_token_acesso
 from dependencies import get_current_user
 from models.usuario import UsuarioDB
@@ -23,6 +23,21 @@ def autenticar_usuario(dados: LoginUsuario, db: Session = Depends(get_db)):
 
     token = criar_token_acesso(
         usuario_id=usuario_logado.id
+    )
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
+
+
+@router.post("/visitante", response_model=RespostaLogin)
+def autenticar_visitante(db: Session = Depends(get_db)):
+
+    visitante = autenticar_visitante_service(db=db)
+
+    token = criar_token_acesso(
+        usuario_id=visitante.id
     )
 
     return {

@@ -598,21 +598,23 @@
                 "
             />
 
-            <p-button
-                label="Novo Atendimento"
-                icon="pi pi-plus"
+            @if (!ehVisitante) {
+                <p-button
+                    label="Novo Atendimento"
+                    icon="pi pi-plus"
 
-                (onClick)="abrirNovo()"
+                    (onClick)="abrirNovo()"
 
-                class="flex-1 sm:flex-none"
+                    class="flex-1 sm:flex-none"
 
-                styleClass="
-                    w-full
-                    whitespace-nowrap
-                    bg-[#012059]
-                    border-[#012059]
-                "
-            />
+                    styleClass="
+                        w-full
+                        whitespace-nowrap
+                        bg-[#012059]
+                        border-[#012059]
+                    "
+                />
+            }
         </div>
     </div>
 
@@ -918,7 +920,7 @@
                                 (onClick)="abrirDetalhes(atendimento)"
                             />
 
-                            @if (!atendimento.data_saida) {
+                            @if (!atendimento.data_saida && !ehVisitante) {
 
                                 <p-button
                                     icon="pi pi-pencil"

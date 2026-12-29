@@ -17,7 +17,8 @@ router = APIRouter(
             exigir_funcoes(
                 FuncaoUsuario.administrador,
                 FuncaoUsuario.operador,
-                FuncaoUsuario.gestor
+                FuncaoUsuario.gestor,
+                FuncaoUsuario.visitante
             )
         )
     ]

@@ -25,7 +25,8 @@ from exceptions import (
     OcorrenciaNaoEstaEmResolucao,
     UsuarioNaoResponsavelPelaOcorrencia,
     PeriodoInvalido,
-    AcessoNegado
+    AcessoNegado,
+    VisitanteNaoEncontrado
 )
 
 from routes.usuario import router as usuario_router
@@ -281,6 +282,15 @@ async def acesso_negado(request: Request, exc: AcessoNegado):
         status_code=403,
         content={
             "detail": "Você não possui permissão para realizar esta operação."
+        }
+    )
+
+@app.exception_handler(VisitanteNaoEncontrado)
+def visitante_nao_encontrado(request: Request, exc: VisitanteNaoEncontrado):
+    return JSONResponse(
+        status_code=404,
+        content={
+            "detail": "O acesso de visitante não está disponível."
         }
     )
 

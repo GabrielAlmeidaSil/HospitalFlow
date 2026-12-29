@@ -10,6 +10,7 @@ import { DialogModule } from 'primeng/dialog';
 import { Paciente } from '../../services/paciente.service';
 import { CriarPacienteRequest, FiltrosPaciente, PacienteResponse, ResumoPacientesResponse, PacienteListagemResponse } from '../../models/paciente.models';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
+import { Auth } from '../../../../core/services/auth';
 
 @Component({
   selector: 'app-pacientes',
@@ -39,6 +40,8 @@ export class Pacientes implements OnInit {
   //INJECAO DE SERVICES
   private pacienteService = inject(Paciente)
   private notificacao = inject(NotificacaoService)
+
+  ehVisitante = inject(Auth).ehVisitante();
 
 
   //RESUMO CARDS

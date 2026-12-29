@@ -45,7 +45,7 @@ def listar_pacientes(
     )
 
 
-@router.patch("/{paciente_id}", response_model=RespostaPaciente)
+@router.patch("/{paciente_id}", response_model=RespostaPaciente, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador"), FuncaoUsuario("gestor")))])
 def atualizar_paciente(paciente_id: int, dados: AtualizarPaciente, db: Session = Depends(get_db)):
     return atualizar_paciente_service(
         db=db,
@@ -54,7 +54,7 @@ def atualizar_paciente(paciente_id: int, dados: AtualizarPaciente, db: Session =
     )
 
 
-@router.patch("/{paciente_id}/situacao", response_model=RespostaPaciente)
+@router.patch("/{paciente_id}/situacao", response_model=RespostaPaciente, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador"), FuncaoUsuario("gestor")))])
 def atualizar_situacao_paciente(paciente_id: int, dados: AlterarSituacaoPaciente, db: Session = Depends(get_db)):
     return alterar_situacao_paciente_service(
         db=db,

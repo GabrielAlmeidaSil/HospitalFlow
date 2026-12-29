@@ -2,9 +2,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from schemas.usuario import CriarUsuario, LoginUsuario
-from models.usuario import UsuarioDB
+from models.usuario import UsuarioDB, FuncaoUsuario
 from security import gerar_senha_hash, verificar_senha
-from exceptions import EmailJaCadastrado, EmailOuSenhaInvalido
+from exceptions import EmailJaCadastrado, EmailOuSenhaInvalido, VisitanteNaoEncontrado
 
 def criar_usuario_service(db: Session, dados: CriarUsuario):
     comando = select(UsuarioDB).where(
@@ -53,3 +53,16 @@ def autenticar_usuario_service(db: Session, dados: LoginUsuario):
         raise EmailOuSenhaInvalido()
 
     return usuario
+
+
+def autenticar_visitante_service(db: Session):
+    comando = select(UsuarioDB).where(
+        UsuarioDB.funcao == FuncaoUsuario.visitante.value
+    )
+
+    visitante = db.scalar(comando)
+
+    if not visitante:
+        raise VisitanteNaoEncontrado()
+
+    return visitante

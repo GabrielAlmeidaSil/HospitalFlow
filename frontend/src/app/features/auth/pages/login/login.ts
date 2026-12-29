@@ -1,10 +1,11 @@
-import { Component, Inject, inject } from '@angular/core';
+import { Component, Inject, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
+import { PasswordModule } from 'primeng/password'
 import { Auth } from '../../../../core/services/auth';
 import { Router } from '@angular/router';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
@@ -17,6 +18,7 @@ import { NotificacaoService } from '../../../../core/services/notificacao.servic
     InputTextModule,
     IconFieldModule,
     InputIconModule,
+    PasswordModule
   ],
   selector: 'app-login',
   styleUrl: './login.scss',
@@ -27,6 +29,8 @@ export class Login {
   private authService = inject(Auth);
   private router = inject(Router);
   private notificacao = inject(NotificacaoService);
+
+  entrandoVisitante = signal(false);
 
   formulario = new FormGroup({
     email: new FormControl('', [
@@ -67,6 +71,27 @@ export class Login {
         } else {
           this.notificacao.erroHttp(erro, 'Não foi possível realizar o login.');
         }
+      }
+    });
+  }
+
+  entrarComoVisitante() {
+    this.entrandoVisitante.set(true);
+
+    this.authService.loginVisitante().subscribe({
+      next: (resposta) => {
+        this.authService.salvarToken(
+          resposta.access_token,
+          true
+        );
+
+        this.router.navigate(['/dashboard']);
+      },
+
+      error: (erro) => {
+        console.error('Erro no login de visitante: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível entrar como visitante.');
+        this.entrandoVisitante.set(false);
       }
     });
   }

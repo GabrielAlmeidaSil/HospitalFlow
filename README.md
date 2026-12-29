@@ -2,6 +2,12 @@
 
 Sistema web full stack de gerenciamento de operações hospitalares, desenvolvido como projeto de portfólio para aplicar conceitos de engenharia de software, arquitetura de sistemas e desenvolvimento web.
 
+## Demonstração
+
+[![Demonstração do HospitalFlow](docs/hospitalflow-demo.gif)](docs/hospitalflow-demo.mp4)
+
+Clique na imagem para abrir o vídeo completo (1 min 12 s). Todos os dados exibidos são fictícios.
+
 ## Funcionalidades
 
 - Dashboard com indicadores operacionais.

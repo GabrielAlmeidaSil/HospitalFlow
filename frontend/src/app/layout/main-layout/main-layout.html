@@ -5,6 +5,13 @@
         <app-header class="lg:hidden sticky top-0 z-30" [ehVisitante]="ehVisitante" />
 
         <main class="flex-1 w-full max-w-[100rem] mx-auto px-4 pt-5 pb-28 md:px-8 lg:py-8">
+            @if (erroUsuario()) {
+                <div role="alert" class="painel flex flex-wrap items-center justify-between gap-3 p-4 mb-5">
+                    <p>Não foi possível carregar seu usuário. Alguns botões podem não aparecer.</p>
+                    <p-button label="Tentar novamente" icon="pi pi-refresh" severity="secondary" [outlined]="true" [loading]="carregandoUsuario()" (onClick)="carregarUsuario()" />
+                </div>
+            }
+
             <router-outlet />
         </main>
     </div>

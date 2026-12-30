@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit, effect, untracked } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, Validators, ReactiveFormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -7,6 +8,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule, TableLazyLoadEvent } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
 import { Paciente } from '../../services/paciente.service';
 import { CriarPacienteRequest, FiltrosPaciente, PacienteResponse, ResumoPacientesResponse, PacienteListagemResponse } from '../../models/paciente.models';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
@@ -29,11 +32,13 @@ import { PerfilPaciente } from '../../components/perfil-paciente/perfil-paciente
     SelectModule,
     TableModule,
     DialogModule,
+    ConfirmDialogModule,
     Indicadores,
     Esqueleto,
     EstadoVazio,
     PerfilPaciente
   ],
+  providers: [ConfirmationService],
   templateUrl: './pacientes.html',
   styleUrl: './pacientes.scss',
 })
@@ -49,6 +54,7 @@ export class Pacientes implements OnInit {
   //INJECAO DE SERVICES
   private pacienteService = inject(Paciente)
   private notificacao = inject(NotificacaoService)
+  private confirmationService = inject(ConfirmationService)
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -158,6 +164,7 @@ export class Pacientes implements OnInit {
   //FORMULARIO DE CRIAR NOVO PACIENTE
   pacienteEmEdicao = signal<PacienteResponse | null>(null);
   visible: boolean = false;
+  salvando = signal(false);
 
   formPaciente = new FormGroup({
     nome: new FormControl('', {
@@ -203,6 +210,8 @@ export class Pacientes implements OnInit {
 
   // CRIA OU EDITA O PACIENTE
   salvar() {
+    if (this.salvando()) return;
+
     if (this.formPaciente.invalid) {
       this.formPaciente.markAllAsTouched();
       return;
@@ -217,10 +226,14 @@ export class Pacientes implements OnInit {
       ? this.pacienteService.editar(paciente.id, dados)
       : this.pacienteService.criar(dados);
 
-    requisicao.subscribe({
+    this.salvando.set(true);
+
+    requisicao.pipe(finalize(() => this.salvando.set(false))).subscribe({
       next: () => {
         this.visible = false;
         this.atualizarDados();
+
+        this.notificacao.sucesso(paciente ? 'Paciente atualizado.' : 'Paciente cadastrado.');
       },
       error: (erro) => {
         console.error('Erro ao salvar paciente: ', erro);
@@ -301,13 +314,43 @@ export class Pacientes implements OnInit {
   }
 
 
+  // ID DO PACIENTE QUE ESTA SENDO ATIVADO/INATIVADO
+  processandoId = signal<number | null>(null);
+
+  // ATIVAR E INATIVAR PEDINDO CONFIRMAÇÃO
   alterarSituacao(paciente: PacienteResponse) {
-    this.pacienteService.alterarSituacao(paciente.id, !paciente.ativo).subscribe({
-      next: () => this.atualizarDados(),
-      error: (erro) => {
-        console.error('Erro ao alterar situação do paciente: ', erro);
-        this.notificacao.erroHttp(erro, 'Não foi possível alterar a situação do paciente.');
-      }
-    })
+    if (!paciente.ativo) {
+      this.enviarAlteracaoSituacao(paciente, true);
+      return;
+    }
+
+    this.confirmationService.confirm({
+      header: 'Inativar paciente',
+      message: `Deseja realmente inativar ${paciente.nome}?`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Inativar',
+      rejectLabel: 'Cancelar',
+      acceptButtonProps: { severity: 'danger' },
+      rejectButtonProps: { severity: 'secondary', outlined: true },
+      accept: () => this.enviarAlteracaoSituacao(paciente, false)
+    });
+  }
+
+  private enviarAlteracaoSituacao(paciente: PacienteResponse, ativo: boolean) {
+    this.processandoId.set(paciente.id);
+
+    this.pacienteService.alterarSituacao(paciente.id, ativo)
+      .pipe(finalize(() => this.processandoId.set(null)))
+      .subscribe({
+        next: () => {
+          this.atualizarDados();
+
+          this.notificacao.sucesso(ativo ? 'Paciente ativado.' : 'Paciente inativado.');
+        },
+        error: (erro) => {
+          console.error('Erro ao alterar situação do paciente: ', erro);
+          this.notificacao.erroHttp(erro, 'Não foi possível alterar a situação do paciente.');
+        }
+      });
   }
 }

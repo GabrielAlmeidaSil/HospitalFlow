@@ -1,4 +1,5 @@
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from schemas.usuario import CriarUsuario, LoginUsuario
@@ -28,7 +29,13 @@ def criar_usuario_service(db: Session, dados: CriarUsuario):
     )
 
     db.add(novo_usuario)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # OUTRA PESSOA USOU O MESMO EMAIL AO MESMO TEMPO
+        db.rollback()
+        raise EmailJaCadastrado()
+
     db.refresh(novo_usuario)
 
     return novo_usuario

@@ -2,6 +2,7 @@ import pytest
 from pydantic import ValidationError
 from datetime import date, timedelta
 from schemas.pacientes import CriarPaciente
+from sqlalchemy.orm import Session
 
 
 def test_criar_paciente_valido():
@@ -189,3 +190,73 @@ def test_inativar_paciente(client_operador, dados_paciente_api):
 
     assert resposta.status_code == 200
     assert resposta.json()["ativo"] is False
+
+
+def test_reativar_paciente(client_admin, paciente_cadastrado):
+    paciente_id = paciente_cadastrado["id"]
+
+    inativar = client_admin.patch(
+        f"/pacientes/{paciente_id}/situacao",
+        json={"ativo": False}
+    )
+
+    assert inativar.status_code == 200, inativar.text
+
+    reativar = client_admin.patch(
+        f"/pacientes/{paciente_id}/situacao",
+        json={"ativo": True}
+    )
+
+    assert reativar.status_code == 200, reativar.text
+    assert reativar.json()["ativo"] is True
+
+
+def test_inativar_paciente_com_atendimento_aberto(client_admin, atendimento_cadastrado):
+    paciente_id = atendimento_cadastrado["paciente_id"]
+
+    resposta = client_admin.patch(
+        f"/pacientes/{paciente_id}/situacao",
+        json={"ativo": False}
+    )
+
+    assert resposta.status_code == 409
+    assert resposta.json()["detail"] == "Não é possível inativar um paciente com atendimento em aberto."
+
+
+def test_inativar_paciente_apos_alta(client_admin, atendimento_cadastrado):
+    alta = client_admin.patch(f"/atendimentos/{atendimento_cadastrado['id']}/alta")
+
+    assert alta.status_code == 200, alta.text
+
+    resposta = client_admin.patch(
+        f"/pacientes/{atendimento_cadastrado['paciente_id']}/situacao",
+        json={"ativo": False}
+    )
+
+    assert resposta.status_code == 200, resposta.text
+    assert resposta.json()["ativo"] is False
+
+
+# SIMULA DUAS PESSOAS CADASTRANDO JUNTAS: A CONSULTA NÃO ACHA NADA E O BANCO BARRA
+def test_cpf_repetido_ao_mesmo_tempo(client_admin, paciente_cadastrado, dados_paciente_api, monkeypatch):
+    outro_paciente = client_admin.post(
+        "/pacientes/",
+        json={**dados_paciente_api, "cpf": "98765432100"}
+    )
+
+    assert outro_paciente.status_code == 201, outro_paciente.text
+
+    monkeypatch.setattr(Session, "scalar", lambda *args, **kwargs: None)
+
+    criar = client_admin.post("/pacientes/", json=dados_paciente_api)
+
+    assert criar.status_code == 409
+    assert criar.json()["detail"] == "CPF já cadastrado"
+
+    editar = client_admin.patch(
+        f"/pacientes/{outro_paciente.json()['id']}",
+        json={"cpf": paciente_cadastrado["cpf"]}
+    )
+
+    assert editar.status_code == 409
+    assert editar.json()["detail"] == "CPF já cadastrado"

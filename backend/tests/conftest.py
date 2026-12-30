@@ -8,6 +8,7 @@ from datetime import date
 
 from database import Base, engine, get_db
 from main import app
+from services.limite_login import tentativas
 
 
 @pytest.fixture(scope="session")
@@ -37,6 +38,13 @@ def conexao(engine_teste):
             yield conexao
         finally:
             transacao.rollback()
+
+
+@pytest.fixture(autouse=True)
+def zerar_tentativas_login():
+    tentativas.clear()
+    yield
+    tentativas.clear()
 
 
 @pytest.fixture

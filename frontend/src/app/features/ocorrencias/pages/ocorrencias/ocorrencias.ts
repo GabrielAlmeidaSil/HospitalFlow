@@ -1,6 +1,7 @@
 import { Component, inject, signal, OnInit, effect, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -8,6 +9,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule, TableLazyLoadEvent } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
 import { TextareaModule } from 'primeng/textarea';
 import { OcorrenciasService } from '../../services/ocorrencias.service';
 import { ResumoOcorrenciasResponse } from '../../models/ocorrencias.models';
@@ -37,17 +40,20 @@ import { ActivatedRoute, Router } from '@angular/router';
     SelectModule,
     TableModule,
     DialogModule,
+    ConfirmDialogModule,
     TextareaModule,
     Indicadores,
     Esqueleto,
     EstadoVazio
   ],
+  providers: [ConfirmationService],
   templateUrl: './ocorrencias.html',
   styleUrl: './ocorrencias.scss',
 })
 export class Ocorrencias implements OnInit {
 
   private notificacao = inject(NotificacaoService)
+  private confirmationService = inject(ConfirmationService)
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -221,6 +227,7 @@ export class Ocorrencias implements OnInit {
 
   //NOVA OCORRENCIA
   visibleNova: boolean = false
+  salvando = signal(false)
 
   prioridadesNova: { nome: string; valor: StatusPrioridade }[] = [
     { nome: 'Baixa', valor: 'baixa' },
@@ -242,6 +249,8 @@ export class Ocorrencias implements OnInit {
   }
 
   salvarNova() {
+    if (this.salvando()) return
+
     if (this.formNova.invalid) {
       this.formNova.markAllAsTouched()
       return
@@ -250,7 +259,9 @@ export class Ocorrencias implements OnInit {
     const { titulo, descricao, prioridade, setor_id } = this.formNova.getRawValue()
     if (!titulo || !descricao || prioridade === null || setor_id === null) return
 
-    this.ocorrenciaService.criar({ titulo, descricao, prioridade, setor_id }).subscribe({
+    this.salvando.set(true)
+
+    this.ocorrenciaService.criar({ titulo, descricao, prioridade, setor_id }).pipe(finalize(() => this.salvando.set(false))).subscribe({
       next: () => {
         this.visibleNova = false
         this.atualizarDados()
@@ -280,8 +291,24 @@ export class Ocorrencias implements OnInit {
 
 
   //ASSUMIR
+  processandoId = signal<number | null>(null)
+
   assumirOcorrencia(ocorrencia: OcorrenciaResponse) {
-    this.ocorrenciaService.assumir(ocorrencia.id).subscribe({
+    this.confirmationService.confirm({
+      header: 'Assumir ocorrência',
+      message: `Deseja assumir a ocorrência "${ocorrencia.titulo}"? Você vai ficar como responsável.`,
+      icon: 'pi pi-user-plus',
+      acceptLabel: 'Assumir',
+      rejectLabel: 'Cancelar',
+      rejectButtonProps: { severity: 'secondary', outlined: true },
+      accept: () => this.enviarAssumir(ocorrencia)
+    })
+  }
+
+  private enviarAssumir(ocorrencia: OcorrenciaResponse) {
+    this.processandoId.set(ocorrencia.id)
+
+    this.ocorrenciaService.assumir(ocorrencia.id).pipe(finalize(() => this.processandoId.set(null))).subscribe({
       next: () => {
         this.atualizarDados()
 
@@ -291,6 +318,47 @@ export class Ocorrencias implements OnInit {
       error: (erro) => {
         console.error("Erro ao assumir ocorrencia: ", erro)
         this.notificacao.erroHttp(erro, 'Não foi possível assumir a ocorrência.')
+      }
+    })
+  }
+
+
+  //DEVOLVER
+  podeDevolver(ocorrencia: OcorrenciaResponse): boolean {
+    const usuario = this.usuario()
+
+    if (ocorrencia.status !== 'em_resolucao' || !usuario) return false
+
+    return ocorrencia.responsavel?.id === usuario.id || this.authService.podeDevolverDeOutro()
+  }
+
+  devolverOcorrencia(ocorrencia: OcorrenciaResponse) {
+    const responsavel = ocorrencia.responsavel?.id === this.usuario()?.id ? 'Você' : ocorrencia.responsavel?.nome
+
+    this.confirmationService.confirm({
+      header: 'Devolver ocorrência',
+      message: `Deseja devolver a ocorrência "${ocorrencia.titulo}"? ${responsavel} deixa de ser responsável e ela volta para as abertas.`,
+      icon: 'pi pi-undo',
+      acceptLabel: 'Devolver',
+      rejectLabel: 'Cancelar',
+      rejectButtonProps: { severity: 'secondary', outlined: true },
+      accept: () => this.enviarDevolucao(ocorrencia)
+    })
+  }
+
+  private enviarDevolucao(ocorrencia: OcorrenciaResponse) {
+    this.processandoId.set(ocorrencia.id)
+
+    this.ocorrenciaService.devolver(ocorrencia.id).pipe(finalize(() => this.processandoId.set(null))).subscribe({
+      next: () => {
+        this.atualizarDados()
+
+        this.notificacao.sucesso('Ocorrência devolvida.')
+      },
+
+      error: (erro) => {
+        console.error("Erro ao devolver ocorrencia: ", erro)
+        this.notificacao.erroHttp(erro, 'Não foi possível devolver a ocorrência.')
       }
     })
   }
@@ -310,6 +378,8 @@ export class Ocorrencias implements OnInit {
   }
 
   salvarResolver() {
+    if (this.salvando()) return
+
     if (this.formResolver.invalid) {
       this.formResolver.markAllAsTouched()
       return
@@ -319,7 +389,9 @@ export class Ocorrencias implements OnInit {
     const { descricao_resolucao } = this.formResolver.getRawValue()
     if (ocorrencia === null || !descricao_resolucao) return
 
-    this.ocorrenciaService.resolver(ocorrencia.id, { descricao_resolucao }).subscribe({
+    this.salvando.set(true)
+
+    this.ocorrenciaService.resolver(ocorrencia.id, { descricao_resolucao }).pipe(finalize(() => this.salvando.set(false))).subscribe({
       next: () => {
         this.visibleResolver = false
         this.atualizarDados()

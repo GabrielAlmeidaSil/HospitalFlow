@@ -16,8 +16,8 @@ def criar_atendimento_service(
     usuario_id: int
 ):
 
-    # 1. PACIENTE EXISTE?
-    paciente = db.get(PacienteDB,dados.paciente_id)
+    # 1. PACIENTE EXISTE? (TRAVA A LINHA ATÉ O COMMIT)
+    paciente = db.get(PacienteDB, dados.paciente_id, with_for_update=True)
 
     if not paciente:
         raise PacienteNaoExiste()
@@ -62,7 +62,7 @@ def criar_atendimento_service(
     # 5. LEITO FOI INFORMADO?
     if dados.leito_id is not None:
 
-        leito = db.get(LeitoDB, dados.leito_id)
+        leito = db.get(LeitoDB, dados.leito_id, with_for_update=True)
 
         if not leito:
             raise LeitoNaoEncontrado()
@@ -242,7 +242,7 @@ def alterar_status_atendimento_service(
     usuario_id: int
 ):
 
-    atendimento = db.get(AtendimentoDB, atendimento_id)
+    atendimento = db.get(AtendimentoDB, atendimento_id, with_for_update=True)
 
     if not atendimento:
         raise AtendimentoNaoEncontrado()
@@ -291,7 +291,7 @@ def transferir_atendimento_service(
 ):
 
     # 1. ATENDIMENTO EXISTE E ESTÁ ABERTO?
-    atendimento = db.get(AtendimentoDB, atendimento_id)
+    atendimento = db.get(AtendimentoDB, atendimento_id, with_for_update=True)
 
     if not atendimento:
         raise AtendimentoNaoEncontrado()
@@ -320,7 +320,7 @@ def transferir_atendimento_service(
 
     if dados.leito_id is not None:
 
-        novo_leito = db.get(LeitoDB, dados.leito_id)
+        novo_leito = db.get(LeitoDB, dados.leito_id, with_for_update=True)
 
         if not novo_leito:
             raise LeitoNaoEncontrado()
@@ -344,7 +344,8 @@ def transferir_atendimento_service(
 
         leito_anterior = db.get(
             LeitoDB,
-            leito_anterior_id
+            leito_anterior_id,
+            with_for_update=True
         )
 
         leito_anterior.status = StatusLeito.higienizacao
@@ -385,7 +386,7 @@ def dar_alta_atendimento_service(
     atendimento_id: int,
     usuario_id: int
 ):
-    atendimento = db.get(AtendimentoDB, atendimento_id)
+    atendimento = db.get(AtendimentoDB, atendimento_id, with_for_update=True)
 
     if not atendimento:
         raise AtendimentoNaoEncontrado()
@@ -401,7 +402,7 @@ def dar_alta_atendimento_service(
     atendimento.data_saida = datetime.now(timezone.utc)
 
     if atendimento.leito_id is not None:
-        leito = db.get(LeitoDB, atendimento.leito_id)
+        leito = db.get(LeitoDB, atendimento.leito_id, with_for_update=True)
         leito.status = StatusLeito.higienizacao
 
 

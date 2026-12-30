@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 from schemas.ocorrencia import CriarOcorrencia, RespostaOcorrencia, ResolverOcorrencia, ResumoOcorrencia
 from schemas.paginacao import RespostaPaginada
-from services.ocorrencia import criar_ocorrencia_service, listar_ocorrencia_service, assumir_ocorrencia_service, resolver_ocorrencia_service, resumo_ocorrencia_service
+from services.ocorrencia import criar_ocorrencia_service, listar_ocorrencia_service, assumir_ocorrencia_service, devolver_ocorrencia_service, resolver_ocorrencia_service, resumo_ocorrencia_service
 from models.usuario import UsuarioDB
 from dependencies import get_current_user
 from sqlalchemy.orm import Session
@@ -50,6 +50,14 @@ def assumir_ocorrencia(ocorrencia_id: int, db: Session = Depends(get_db), usuari
         db=db,
         ocorrencia_id=ocorrencia_id,
         usuario_id=usuario_atual.id
+    )
+
+@router.patch("/{ocorrencia_id}/devolver", response_model=RespostaOcorrencia, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador"), FuncaoUsuario("gestor")))])
+def devolver_ocorrencia(ocorrencia_id: int, db: Session = Depends(get_db), usuario_atual: UsuarioDB = Depends(get_current_user)):
+    return devolver_ocorrencia_service(
+        db=db,
+        ocorrencia_id=ocorrencia_id,
+        usuario=usuario_atual
     )
 
 @router.patch("/{ocorrencia_id}/resolver", response_model=RespostaOcorrencia, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador"), FuncaoUsuario("gestor")))])

@@ -7,22 +7,31 @@
             <div class="flex flex-col gap-1 mb-4">
                 <label for="codigo" class="font-semibold">Código</label>
                 <input pInputText id="codigo" formControlName="codigo" class="w-full" autocomplete="off" placeholder="UTI-01" />
+                @if (formLeito.controls.codigo.invalid && formLeito.controls.codigo.touched) {
+                    <small class="text-red-500">Informe um código entre 2 e 10 caracteres.</small>
+                }
             </div>
 
             <div class="flex flex-col gap-1 mb-8">
                 <label for="setor" class="font-semibold">Setor</label>
                 <p-select inputId="setor" formControlName="setor_id" [options]="setores()" optionLabel="nome" optionValue="id" placeholder="Selecione um setor" appendTo="body" class="w-full" />
+                @if (formLeito.controls.setor_id.invalid && formLeito.controls.setor_id.touched) {
+                    <small class="text-red-500">Selecione o setor.</small>
+                }
+                @if (leitoEmEdicao()?.status === 'ocupado') {
+                    <small class="text-apoio">Um leito ocupado não pode mudar de setor.</small>
+                }
             </div>
 
             <div class="flex justify-end gap-2">
                 <p-button label="Cancelar" severity="secondary" type="button" (onClick)="visible = false" />
-                <p-button label="Salvar" type="submit" />
+                <p-button label="Salvar" type="submit" [loading]="salvando()" />
             </div>
         </form>
     </p-dialog>
 
     <!-- MODAL DETALHES DO LEITO -->
-    <p-dialog [header]="'Leito ' + (leitoSelecionado()?.codigo ?? '')" [modal]="true" [dismissableMask]="true" [(visible)]="detalhesVisivel" [style]="{ width: '90vw', maxWidth: '25rem' }">
+    <p-dialog [header]="'Leito ' + (leitoSelecionado()?.codigo ?? '')" [modal]="true" [dismissableMask]="true" [(visible)]="detalhesVisivel" [style]="{ width: '90vw', maxWidth: '32rem' }">
         @if (leitoSelecionado(); as leito) {
             <dl class="grid grid-cols-2 gap-x-4 gap-y-4">
                 <div>
@@ -50,11 +59,17 @@
             </dl>
 
             @if (!ehVisitante) {
-                <div class="flex justify-end gap-2 mt-6">
+                <div class="flex flex-wrap justify-end gap-2 mt-6">
                     @if (leito.ativo) {
                         <p-button label="Desativar" severity="danger" [text]="true" [disabled]="leito.status === 'ocupado'" [title]="leito.status === 'ocupado' ? 'Um leito ocupado não pode ser desativado' : ''" (onClick)="alterarSituacaoPeloMapa(leito)" />
                     } @else {
                         <p-button label="Ativar" severity="success" [text]="true" (onClick)="alterarSituacaoPeloMapa(leito)" />
+                    }
+                    @if (podeIrParaManutencao(leito)) {
+                        <p-button label="Manutenção" icon="pi pi-wrench" severity="secondary" [outlined]="true" (onClick)="manutencaoPeloMapa(leito)" />
+                    }
+                    @if (leito.status === 'higienizacao' || leito.status === 'manutencao') {
+                        <p-button label="Liberar" icon="pi pi-check-circle" severity="success" [outlined]="true" (onClick)="liberarPeloMapa(leito)" />
                     }
                     <p-button label="Editar" icon="pi pi-pencil" (onClick)="editarPeloMapa(leito)" />
                 </div>
@@ -188,6 +203,12 @@
                         @if (!ehVisitante) {
                             <td class="celula-acoes">
                                 <div class="flex justify-end gap-1">
+                                    @if (podeIrParaManutencao(leito)) {
+                                        <p-button icon="pi pi-wrench" [text]="true" severity="secondary" [loading]="processandoId() === leito.id" title="Colocar em manutenção" ariaLabel="Colocar em manutenção" (onClick)="colocarEmManutencao(leito)" />
+                                    }
+                                    @if (leito.status === 'higienizacao' || leito.status === 'manutencao') {
+                                        <p-button icon="pi pi-check-circle" [text]="true" severity="success" [loading]="processandoId() === leito.id" title="Liberar leito" ariaLabel="Liberar leito" (onClick)="liberar(leito)" />
+                                    }
                                     <p-button icon="pi pi-pencil" [text]="true" title="Editar" ariaLabel="Editar" (onClick)="abrirEdicao(leito)" />
                                     @if (leito.ativo) {
                                         <p-button icon="pi pi-ban" [text]="true" severity="danger" [loading]="processandoId() === leito.id" title="Desativar" ariaLabel="Desativar" (onClick)="alterarSituacao(leito)" />

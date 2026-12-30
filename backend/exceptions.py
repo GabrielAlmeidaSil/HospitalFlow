@@ -72,3 +72,18 @@ class AcessoNegado(Exception):
 
 class VisitanteNaoEncontrado(Exception):
     pass
+
+class NaoInativarPacienteInternado(Exception):
+    pass
+
+class LeitoNaoPodeSerLiberado(Exception):
+    pass
+
+class LeitoNaoPodeIrParaManutencao(Exception):
+    pass
+
+class MuitasTentativasLogin(Exception):
+    pass
+
+class LeitoOcupadoNaoMudaSetor(Exception):
+    pass

@@ -10,7 +10,7 @@ Clique em **Entrar como visitante** para navegar em modo somente leitura, sem ca
 
 [![Demonstração do HospitalFlow](docs/hospitalflow-demo.gif)](docs/hospitalflow-demo.mp4)
 
-Clique na imagem para abrir o vídeo completo (1 min 12 s). Todos os dados exibidos são fictícios.
+Clique na imagem para abrir o vídeo completo (1 min 23 s). Todos os dados exibidos são fictícios.
 
 ## Funcionalidades
 
@@ -67,6 +67,21 @@ O frontend comunica-se com a API REST por meio do Nginx, enquanto o PostgreSQL u
 **Frontend:** http://localhost:8080
 
 **Documentação da API:** http://localhost:8001/docs
+
+## Testes automatizados
+
+**Backend** (precisa de Python 3.14 e de um PostgreSQL instalado na máquina)
+
+1. Entre na pasta `backend`, crie o ambiente virtual com `python -m venv venv` e ative com `venv\Scripts\activate` (no Linux ou macOS, `source venv/bin/activate`).
+2. Instale as dependências com `pip install -r requirements-dev.txt`.
+3. Copie o `.env.example` para `.env` e preencha com o usuário e a senha do seu PostgreSQL.
+4. Crie um banco vazio chamado `hospitalflow_test`. As tabelas são criadas sozinhas e cada teste desfaz o que gravou.
+5. Rode `python -m pytest`.
+
+**Frontend** (precisa do Node.js)
+
+1. Entre na pasta `frontend` e instale as dependências com `npm install`.
+2. Rode `npm test -- --watch=false`.
 
 ## Status do projeto
 

@@ -21,7 +21,7 @@ import { Auth } from '../../../../core/services/auth';
 import { Indicadores } from '../../../../shared/components/indicadores/indicadores';
 import { Esqueleto } from '../../../../shared/components/esqueleto/esqueleto';
 import { EstadoVazio } from '../../../../shared/components/estado-vazio/estado-vazio';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MapaLeitos } from '../../components/mapa-leitos/mapa-leitos';
@@ -139,6 +139,16 @@ export class Leitos implements OnInit {
     this.alterarSituacao(leito);
   }
 
+  liberarPeloMapa(leito: LeitoResponse) {
+    this.detalhesVisivel = false;
+    this.liberar(leito);
+  }
+
+  manutencaoPeloMapa(leito: LeitoResponse) {
+    this.detalhesVisivel = false;
+    this.colocarEmManutencao(leito);
+  }
+
   carregarOcupantes() {
     this.atendimentoService.listar({ aberto: true }).subscribe({
       next: (atendimentos) => {
@@ -161,6 +171,7 @@ export class Leitos implements OnInit {
 
   // MODAL CRIAR/EDITAR LEITO
   visible: boolean = false;
+  salvando = signal(false);
   leitoEmEdicao = signal<LeitoResponse | null>(null);
 
   formLeito = new FormGroup({
@@ -176,7 +187,7 @@ export class Leitos implements OnInit {
     setor_id: new FormControl<number | null>(null, Validators.required)
   });
 
-  // ID DO LEITO QUE ESTA SENDO ATIVADO/DESATIVADO
+  // ID DO LEITO QUE ESTA SENDO ATIVADO/DESATIVADO/LIBERADO
   processandoId = signal<number | null>(null);
 
   ngOnInit(): void {
@@ -280,6 +291,7 @@ export class Leitos implements OnInit {
   abrirCriacao() {
     this.leitoEmEdicao.set(null);
     this.formLeito.reset({ codigo: '', setor_id: null });
+    this.formLeito.controls.setor_id.enable();
     this.visible = true;
   }
 
@@ -287,11 +299,21 @@ export class Leitos implements OnInit {
   abrirEdicao(leito: LeitoResponse) {
     this.leitoEmEdicao.set(leito);
     this.formLeito.reset({ codigo: leito.codigo, setor_id: leito.setor_id });
+
+    // LEITO COM PACIENTE NÃO PODE MUDAR DE SETOR
+    if (leito.status === 'ocupado') {
+      this.formLeito.controls.setor_id.disable();
+    } else {
+      this.formLeito.controls.setor_id.enable();
+    }
+
     this.visible = true;
   }
 
   // CRIA OU EDITA O LEITO
   salvar() {
+    if (this.salvando()) return;
+
     if (this.formLeito.invalid) {
       this.formLeito.markAllAsTouched();
       return;
@@ -307,10 +329,14 @@ export class Leitos implements OnInit {
       ? this.leitoService.editar(leito.id, dados)
       : this.leitoService.criar(dados);
 
-    requisicao.subscribe({
-      next: () => {
+    this.salvando.set(true);
+
+    requisicao.pipe(finalize(() => this.salvando.set(false))).subscribe({
+      next: (salvo) => {
         this.visible = false;
         this.atualizarDados();
+
+        this.notificacao.sucesso(`Leito ${salvo.codigo} ${leito ? 'atualizado' : 'criado'}.`);
       },
       error: (erro) => {
         console.error('Erro ao salvar leito: ', erro);
@@ -355,6 +381,75 @@ export class Leitos implements OnInit {
         error: (erro) => {
           console.error('Erro ao alterar situação do leito: ', erro);
           this.notificacao.erroHttp(erro, 'Não foi possível alterar a situação do leito.');
+        }
+      });
+  }
+
+  // LIBERA O LEITO DEPOIS DA HIGIENIZAÇÃO OU DA MANUTENÇÃO
+  liberar(leito: LeitoResponse) {
+    const etapa = leito.status === 'manutencao' ? 'manutenção' : 'higienização';
+
+    this.confirmationService.confirm({
+      header: 'Liberar leito',
+      message: `A ${etapa} do leito ${leito.codigo} terminou? Ele vai ficar disponível para novos pacientes.`,
+      icon: 'pi pi-check-circle',
+      acceptLabel: 'Liberar',
+      rejectLabel: 'Cancelar',
+      acceptButtonProps: { severity: 'success' },
+      rejectButtonProps: { severity: 'secondary', outlined: true },
+      accept: () => this.enviarLiberacao(leito)
+    });
+  }
+
+  private enviarLiberacao(leito: LeitoResponse) {
+    this.processandoId.set(leito.id);
+
+    this.leitoService.liberar(leito.id)
+      .pipe(finalize(() => this.processandoId.set(null)))
+      .subscribe({
+        next: (liberado) => {
+          this.atualizarDados();
+
+          this.notificacao.sucesso(`Leito ${liberado.codigo} liberado.`);
+        },
+        error: (erro) => {
+          console.error('Erro ao liberar leito: ', erro);
+          this.notificacao.erroHttp(erro, 'Não foi possível liberar o leito.');
+        }
+      });
+  }
+
+  // TIRA O LEITO DE USO PARA CONSERTO
+  podeIrParaManutencao(leito: LeitoResponse): boolean {
+    return leito.ativo && (leito.status === 'disponivel' || leito.status === 'higienizacao');
+  }
+
+  colocarEmManutencao(leito: LeitoResponse) {
+    this.confirmationService.confirm({
+      header: 'Colocar em manutenção',
+      message: `O leito ${leito.codigo} não vai receber pacientes até ser liberado. Deseja continuar?`,
+      icon: 'pi pi-wrench',
+      acceptLabel: 'Colocar em manutenção',
+      rejectLabel: 'Cancelar',
+      rejectButtonProps: { severity: 'secondary', outlined: true },
+      accept: () => this.enviarManutencao(leito)
+    });
+  }
+
+  private enviarManutencao(leito: LeitoResponse) {
+    this.processandoId.set(leito.id);
+
+    this.leitoService.colocarEmManutencao(leito.id)
+      .pipe(finalize(() => this.processandoId.set(null)))
+      .subscribe({
+        next: (atualizado) => {
+          this.atualizarDados();
+
+          this.notificacao.sucesso(`Leito ${atualizado.codigo} em manutenção.`);
+        },
+        error: (erro) => {
+          console.error('Erro ao colocar leito em manutenção: ', erro);
+          this.notificacao.erroHttp(erro, 'Não foi possível colocar o leito em manutenção.');
         }
       });
   }

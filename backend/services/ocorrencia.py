@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session, selectinload
 from schemas.ocorrencia import CriarOcorrencia, ResolverOcorrencia, ResumoOcorrencia
 from models.ocorrencia import OcorrenciaDB, StatusOcorrencia, PrioridadeOcorrencia
 from models.setor import SetorDB
+from models.usuario import UsuarioDB, FuncaoUsuario
 from exceptions import SetorInativo, SetorNaoEncontrado, OcorrenciaNaoEncontrada, OcorrenciaNaoEstaAberta, OcorrenciaNaoEstaEmResolucao, UsuarioNaoResponsavelPelaOcorrencia
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
@@ -126,6 +127,42 @@ def assumir_ocorrencia_service(db: Session, ocorrencia_id: int, usuario_id: int)
     ocorrencia.responsavel_id = usuario_id
 
     ocorrencia.data_inicio_resolucao = datetime.now(timezone.utc)
+
+    db.commit()
+    db.refresh(ocorrencia)
+
+    return ocorrencia
+
+
+def devolver_ocorrencia_service(db: Session, ocorrencia_id: int, usuario: UsuarioDB):
+    comando = (
+        select(OcorrenciaDB).where(
+            OcorrenciaDB.id == ocorrencia_id
+        ).with_for_update()
+    )
+
+    ocorrencia = db.scalar(comando)
+
+    if not ocorrencia:
+        raise OcorrenciaNaoEncontrada()
+
+    if ocorrencia.status != StatusOcorrencia.em_resolucao:
+        raise OcorrenciaNaoEstaEmResolucao()
+
+    # ADMINISTRADOR E GESTOR PODEM DEVOLVER A OCORRÊNCIA DE OUTRA PESSOA
+    pode_devolver_de_outro = usuario.funcao in (
+        FuncaoUsuario.administrador.value,
+        FuncaoUsuario.gestor.value
+    )
+
+    if ocorrencia.responsavel_id != usuario.id and not pode_devolver_de_outro:
+        raise UsuarioNaoResponsavelPelaOcorrencia()
+
+    ocorrencia.status = StatusOcorrencia.aberta
+
+    ocorrencia.responsavel_id = None
+
+    ocorrencia.data_inicio_resolucao = None
 
     db.commit()
     db.refresh(ocorrencia)

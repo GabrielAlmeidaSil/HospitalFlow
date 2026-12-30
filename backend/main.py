@@ -26,7 +26,12 @@ from exceptions import (
     UsuarioNaoResponsavelPelaOcorrencia,
     PeriodoInvalido,
     AcessoNegado,
-    VisitanteNaoEncontrado
+    VisitanteNaoEncontrado,
+    NaoInativarPacienteInternado,
+    LeitoNaoPodeSerLiberado,
+    LeitoOcupadoNaoMudaSetor,
+    LeitoNaoPodeIrParaManutencao,
+    MuitasTentativasLogin
 )
 
 from routes.usuario import router as usuario_router
@@ -48,9 +53,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:4200"
-    ],
+    allow_origins=settings.cors_origins,
     allow_methods=[
         "GET",
         "POST",
@@ -291,6 +294,52 @@ def visitante_nao_encontrado(request: Request, exc: VisitanteNaoEncontrado):
         status_code=404,
         content={
             "detail": "O acesso de visitante não está disponível."
+        }
+    )
+
+
+@app.exception_handler(NaoInativarPacienteInternado)
+def proibir_inativar_paciente_internado(request: Request, exc: NaoInativarPacienteInternado):
+    return JSONResponse(
+        status_code=409,
+        content={
+            "detail": "Não é possível inativar um paciente com atendimento em aberto."
+        }
+    )
+
+@app.exception_handler(LeitoNaoPodeSerLiberado)
+def leito_nao_pode_ser_liberado(request: Request, exc: LeitoNaoPodeSerLiberado):
+    return JSONResponse(
+        status_code=409,
+        content={
+            "detail": "Somente leitos em higienização ou manutenção podem ser liberados."
+        }
+    )
+
+@app.exception_handler(LeitoNaoPodeIrParaManutencao)
+def leito_nao_pode_ir_para_manutencao(request: Request, exc: LeitoNaoPodeIrParaManutencao):
+    return JSONResponse(
+        status_code=409,
+        content={
+            "detail": "Somente leitos disponíveis ou em higienização podem ir para manutenção."
+        }
+    )
+
+@app.exception_handler(MuitasTentativasLogin)
+def muitas_tentativas_login(request: Request, exc: MuitasTentativasLogin):
+    return JSONResponse(
+        status_code=429,
+        content={
+            "detail": "Muitas tentativas de login. Aguarde 5 minutos e tente novamente."
+        }
+    )
+
+@app.exception_handler(LeitoOcupadoNaoMudaSetor)
+def leito_ocupado_nao_muda_setor(request: Request, exc: LeitoOcupadoNaoMudaSetor):
+    return JSONResponse(
+        status_code=409,
+        content={
+            "detail": "Não é possível mudar o setor de um leito ocupado."
         }
     )
 

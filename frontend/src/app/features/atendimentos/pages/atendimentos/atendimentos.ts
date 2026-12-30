@@ -29,7 +29,8 @@ import { PacienteResponse } from '../../../pacientes/models/paciente.models';
 import { LeitoService } from '../../../leitos/services/leito.service';
 import { LeitoResponse } from '../../../leitos/models/leito.models';
 import { HistoricoMovimentacoes } from '../../components/historico-movimentacoes/historico-movimentacoes';
-import { Subscription } from 'rxjs';
+import { Subject, Subscription, catchError, debounceTime, EMPTY, finalize, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
 import { Auth } from '../../../../core/services/auth';
 import { Indicadores } from '../../../../shared/components/indicadores/indicadores';
@@ -184,6 +185,7 @@ export class Atendimentos implements OnInit, OnDestroy {
   visibleDetalhes: boolean = false;
   visibleStatus: boolean = false;
   visibleTransferencia: boolean = false;
+  salvando = signal(false);
 
 
   // FORM NOVO ATENDIMENTO
@@ -373,6 +375,39 @@ export class Atendimentos implements OnInit, OnDestroy {
   }
 
 
+  // BUSCA NA API QUEM NÃO VEIO NOS PRIMEIROS 100
+  private buscaPaciente = new Subject<string>();
+
+  private aoBuscarPaciente = this.buscaPaciente.pipe(
+    debounceTime(300),
+    switchMap((busca) => {
+      if (!busca) {
+        return EMPTY;
+      }
+
+      return this.pacienteService.listar({ ativo: true, busca, total_pagina: 100 }).pipe(
+        catchError((erro) => {
+          console.error('Erro ao buscar pacientes: ', erro);
+          this.notificacao.erroHttp(erro, 'Não foi possível buscar os pacientes.');
+
+          return EMPTY;
+        })
+      );
+    }),
+    takeUntilDestroyed()
+  ).subscribe((resultado) => {
+    this.pacientes.update((atuais) => {
+      const ids = new Set(atuais.map((paciente) => paciente.id));
+
+      return [...atuais, ...resultado.items.filter((paciente) => !ids.has(paciente.id))];
+    });
+  });
+
+  buscarPaciente(busca: string | null) {
+    this.buscaPaciente.next((busca ?? '').trim());
+  }
+
+
   carregarLeitosDisponiveis(setorId: number | null) {
     this.leitosDisponiveis.set([]);
 
@@ -401,6 +436,8 @@ export class Atendimentos implements OnInit, OnDestroy {
   }
 
   salvarNovo() {
+    if (this.salvando()) return;
+
     if (this.formNovo.invalid) {
       this.formNovo.markAllAsTouched();
       return;
@@ -409,7 +446,9 @@ export class Atendimentos implements OnInit, OnDestroy {
     const { paciente_id, setor_id, leito_id } = this.formNovo.getRawValue();
     if (paciente_id === null) return;
 
-    this.atendimentoService.criar({ paciente_id, setor_id, leito_id }).subscribe({
+    this.salvando.set(true);
+
+    this.atendimentoService.criar({ paciente_id, setor_id, leito_id }).pipe(finalize(() => this.salvando.set(false))).subscribe({
       next: () => {
         this.visibleNovo = false;
         this.atualizarDados();
@@ -440,11 +479,15 @@ export class Atendimentos implements OnInit, OnDestroy {
   }
 
   salvarStatus() {
+    if (this.salvando()) return;
+
     const atendimento = this.atendimentoSelecionado();
     const status = this.novoStatus();
     if (atendimento === null || status === null) return;
 
-    this.atendimentoService.alterarStatus(atendimento.id, { status }).subscribe({
+    this.salvando.set(true);
+
+    this.atendimentoService.alterarStatus(atendimento.id, { status }).pipe(finalize(() => this.salvando.set(false))).subscribe({
       next: () => {
         this.visibleStatus = false;
         this.atualizarDados();
@@ -468,6 +511,8 @@ export class Atendimentos implements OnInit, OnDestroy {
   }
 
   salvarTransferencia() {
+    if (this.salvando()) return;
+
     if (this.formTransferencia.invalid) {
       this.formTransferencia.markAllAsTouched();
       return;
@@ -477,7 +522,9 @@ export class Atendimentos implements OnInit, OnDestroy {
     const { setor_id, leito_id } = this.formTransferencia.getRawValue();
     if (atendimento === null || setor_id === null) return;
 
-    this.atendimentoService.transferir(atendimento.id, { setor_id, leito_id }).subscribe({
+    this.salvando.set(true);
+
+    this.atendimentoService.transferir(atendimento.id, { setor_id, leito_id }).pipe(finalize(() => this.salvando.set(false))).subscribe({
       next: () => {
         this.visibleTransferencia = false;
         this.atualizarDados();

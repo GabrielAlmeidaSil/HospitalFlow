@@ -1,4 +1,5 @@
 <section>
+    <p-confirmdialog />
 
     <p-dialog [header]="pacienteEmEdicao() ? 'Editar Paciente' : 'Novo Paciente'" [modal]="true" [(visible)]="visible" [style]="{ width: '90vw', maxWidth: '25rem' }">
         <form [formGroup]="formPaciente" (ngSubmit)="salvar()">
@@ -7,21 +8,30 @@
             <div class="flex flex-col gap-1 mb-4">
                 <label for="nome" class="font-semibold">Nome</label>
                 <input pInputText id="nome" formControlName="nome" class="w-full" autocomplete="off" placeholder="Ana Souza" />
+                @if (formPaciente.controls.nome.invalid && formPaciente.controls.nome.touched) {
+                    <small class="text-red-500">Informe um nome entre 3 e 120 caracteres.</small>
+                }
             </div>
 
             <div class="flex flex-col gap-1 mb-4">
                 <label for="cpf" class="font-semibold">CPF</label>
                 <input pInputText id="cpf" formControlName="cpf" class="w-full" autocomplete="off" inputmode="numeric" maxlength="11" placeholder="Somente números" />
+                @if (formPaciente.controls.cpf.invalid && formPaciente.controls.cpf.touched) {
+                    <small class="text-red-500">Informe os 11 números do CPF.</small>
+                }
             </div>
 
             <div class="flex flex-col gap-1 mb-8">
                 <label for="data_nascimento" class="font-semibold">Nascimento</label>
                 <input pInputText type="date" id="data_nascimento" formControlName="data_nascimento" class="w-full" />
+                @if (formPaciente.controls.data_nascimento.invalid && formPaciente.controls.data_nascimento.touched) {
+                    <small class="text-red-500">Informe a data de nascimento.</small>
+                }
             </div>
 
             <div class="flex justify-end gap-2">
                 <p-button label="Cancelar" severity="secondary" type="button" (onClick)="visible = false" />
-                <p-button label="Salvar" type="submit" />
+                <p-button label="Salvar" type="submit" [loading]="salvando()" />
             </div>
         </form>
     </p-dialog>
@@ -133,9 +143,9 @@
                             @if (!ehVisitante) {
                                 <p-button icon="pi pi-pencil" [text]="true" title="Editar" ariaLabel="Editar" (onClick)="abrirEdicao(paciente)" />
                                 @if (paciente.ativo) {
-                                    <p-button icon="pi pi-ban" [text]="true" severity="danger" title="Inativar" ariaLabel="Inativar" (onClick)="alterarSituacao(paciente)" />
+                                    <p-button icon="pi pi-ban" [text]="true" severity="danger" [loading]="processandoId() === paciente.id" [disabled]="paciente.atendimento_atual !== null" [title]="paciente.atendimento_atual ? 'Paciente com atendimento em aberto não pode ser inativado' : 'Inativar'" ariaLabel="Inativar" (onClick)="alterarSituacao(paciente)" />
                                 } @else {
-                                    <p-button icon="pi pi-check" [text]="true" severity="success" title="Ativar" ariaLabel="Ativar" (onClick)="alterarSituacao(paciente)" />
+                                    <p-button icon="pi pi-check" [text]="true" severity="success" [loading]="processandoId() === paciente.id" title="Ativar" ariaLabel="Ativar" (onClick)="alterarSituacao(paciente)" />
                                 }
                             }
                         </div>

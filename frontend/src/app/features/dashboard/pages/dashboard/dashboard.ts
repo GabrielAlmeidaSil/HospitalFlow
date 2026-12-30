@@ -6,7 +6,7 @@ import { OcorrenciasRecentes } from '../../components/ocorrencias-recentes/ocorr
 import { StatusSetores } from '../../components/status-setores/status-setores/status-setores';
 import { ResumoDashboardResponse, OcupacaoSetorResponse, DistribuicaoAtendimentosResponse, AtendimentosRecentesResponse } from '../../models/dashboard.model';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
-import { forkJoin, timer, exhaustMap, catchError, EMPTY, finalize, throwError, timeout, single } from 'rxjs';
+import { forkJoin, timer, exhaustMap, catchError, EMPTY, finalize, throwError, timeout } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';

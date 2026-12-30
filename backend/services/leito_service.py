@@ -1,9 +1,10 @@
 from sqlalchemy import select, func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from schemas.leito import CriarLeito, AtualizarLeito
 from models.leito import LeitoDB, StatusLeito
 from models.setor import SetorDB
-from exceptions import CodigoLeitoJaExiste, SetorNaoEncontrado, SetorInativo, LeitoNaoEncontrado, LeitoOcupado
+from exceptions import CodigoLeitoJaExiste, SetorNaoEncontrado, SetorInativo, LeitoNaoEncontrado, LeitoOcupado, LeitoInativo, LeitoNaoPodeSerLiberado, LeitoNaoPodeIrParaManutencao, LeitoOcupadoNaoMudaSetor
 
 def criar_leito_service(db: Session, dados: CriarLeito):
     comando = select(LeitoDB).where(
@@ -29,7 +30,13 @@ def criar_leito_service(db: Session, dados: CriarLeito):
     )
 
     db.add(novo_leito)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # OUTRA PESSOA USOU O MESMO CÓDIGO AO MESMO TEMPO
+        db.rollback()
+        raise CodigoLeitoJaExiste()
+
     db.refresh(novo_leito)
 
     return novo_leito
@@ -73,7 +80,7 @@ def listar_leitos_service(
 
 
 def atualizar_leito_service(db: Session, leito_id: int, dados: AtualizarLeito):
-    leito = db.get(LeitoDB, leito_id)
+    leito = db.get(LeitoDB, leito_id, with_for_update=True)
 
     if not leito:
         raise LeitoNaoEncontrado()
@@ -92,6 +99,13 @@ def atualizar_leito_service(db: Session, leito_id: int, dados: AtualizarLeito):
         if not setor.ativo:
             raise SetorInativo()
 
+        # LEITO COM PACIENTE NÃO PODE MUDAR DE SETOR
+        if (
+            leito.status == StatusLeito.ocupado
+            and leito.setor_id != leito_atualizacao["setor_id"]
+        ):
+            raise LeitoOcupadoNaoMudaSetor()
+
     if "codigo" in leito_atualizacao:
         comando = select(LeitoDB).where(
             LeitoDB.codigo == leito_atualizacao["codigo"],
@@ -106,14 +120,20 @@ def atualizar_leito_service(db: Session, leito_id: int, dados: AtualizarLeito):
     for campo, valor in leito_atualizacao.items():
         setattr(leito, campo, valor)
 
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # OUTRA PESSOA USOU O MESMO CÓDIGO AO MESMO TEMPO
+        db.rollback()
+        raise CodigoLeitoJaExiste()
+
     db.refresh(leito)
 
     return leito
 
 
 def alterar_situacao_leito_service(db: Session, leito_id: int, ativo: bool):
-    leito = db.get(LeitoDB, leito_id)
+    leito = db.get(LeitoDB, leito_id, with_for_update=True)
 
     if not leito:
         raise LeitoNaoEncontrado()
@@ -122,6 +142,43 @@ def alterar_situacao_leito_service(db: Session, leito_id: int, ativo: bool):
         raise LeitoOcupado()
 
     leito.ativo = ativo
+
+    db.commit()
+    db.refresh(leito)
+
+    return leito
+
+
+def liberar_leito_service(db: Session, leito_id: int):
+    leito = db.get(LeitoDB, leito_id, with_for_update=True)
+
+    if not leito:
+        raise LeitoNaoEncontrado()
+
+    if leito.status not in (StatusLeito.higienizacao, StatusLeito.manutencao):
+        raise LeitoNaoPodeSerLiberado()
+
+    leito.status = StatusLeito.disponivel
+
+    db.commit()
+    db.refresh(leito)
+
+    return leito
+
+
+def colocar_leito_em_manutencao_service(db: Session, leito_id: int):
+    leito = db.get(LeitoDB, leito_id, with_for_update=True)
+
+    if not leito:
+        raise LeitoNaoEncontrado()
+
+    if not leito.ativo:
+        raise LeitoInativo()
+
+    if leito.status not in (StatusLeito.disponivel, StatusLeito.higienizacao):
+        raise LeitoNaoPodeIrParaManutencao()
+
+    leito.status = StatusLeito.manutencao
 
     db.commit()
     db.refresh(leito)

@@ -1,3 +1,9 @@
+import pytest
+from dependencies import get_current_user
+from main import app
+from models.usuario import UsuarioDB
+
+
 def test_criar_ocorrencia(client_admin, usuario_admin, dados_ocorrencias):
     resposta = client_admin.post(
         "/ocorrencias/",
@@ -114,3 +120,80 @@ def test_resolver_ocorrencia_aberta(client_admin, ocorrencia_cadastrada):
 
     assert resposta.status_code == 409
     assert resposta.json()["detail"] == "A ocorrência não está em resolução."
+
+
+def test_devolver_ocorrencia(client_admin, ocorrencia_cadastrada):
+    ocorrencia_id = ocorrencia_cadastrada["id"]
+
+    client_admin.patch(f"/ocorrencias/{ocorrencia_id}/assumir")
+
+    resposta = client_admin.patch(f"/ocorrencias/{ocorrencia_id}/devolver")
+
+    assert resposta.status_code == 200, resposta.text
+
+    ocorrencia = resposta.json()
+
+    assert ocorrencia["status"] == "aberta"
+    assert ocorrencia["responsavel"] is None
+    assert ocorrencia["data_inicio_resolucao"] is None
+
+    assumir_de_novo = client_admin.patch(f"/ocorrencias/{ocorrencia_id}/assumir")
+
+    assert assumir_de_novo.status_code == 200, assumir_de_novo.text
+
+
+@pytest.mark.parametrize("funcao, status_esperado", [
+    ("administrador", 200),
+    ("gestor", 200),
+    ("operador", 403),
+    ("visitante", 403)
+])
+def test_devolver_ocorrencia_de_outra_pessoa(client_admin, usuario_admin, ocorrencia_cadastrada, monkeypatch, funcao, status_esperado):
+    ocorrencia_id = ocorrencia_cadastrada["id"]
+
+    client_admin.patch(f"/ocorrencias/{ocorrencia_id}/assumir")
+
+    outra_pessoa = UsuarioDB(
+        id=usuario_admin.id + 1,
+        nome="Outra Pessoa",
+        email="outra@example.com",
+        funcao=funcao
+    )
+
+    monkeypatch.setitem(app.dependency_overrides, get_current_user, lambda: outra_pessoa)
+
+    resposta = client_admin.patch(f"/ocorrencias/{ocorrencia_id}/devolver")
+
+    assert resposta.status_code == status_esperado, resposta.text
+
+
+def test_operador_devolve_a_propria_ocorrencia(client_admin, usuario_admin, ocorrencia_cadastrada, monkeypatch):
+    ocorrencia_id = ocorrencia_cadastrada["id"]
+
+    client_admin.patch(f"/ocorrencias/{ocorrencia_id}/assumir")
+
+    operador = UsuarioDB(
+        id=usuario_admin.id,
+        nome="Operador Responsável",
+        email="responsavel@example.com",
+        funcao="operador"
+    )
+
+    monkeypatch.setitem(app.dependency_overrides, get_current_user, lambda: operador)
+
+    resposta = client_admin.patch(f"/ocorrencias/{ocorrencia_id}/devolver")
+
+    assert resposta.status_code == 200, resposta.text
+
+
+def test_devolver_ocorrencia_aberta(client_admin, ocorrencia_cadastrada):
+    resposta = client_admin.patch(f"/ocorrencias/{ocorrencia_cadastrada['id']}/devolver")
+
+    assert resposta.status_code == 409
+    assert resposta.json()["detail"] == "A ocorrência não está em resolução."
+
+
+def test_devolver_ocorrencia_inexistente(client_admin):
+    resposta = client_admin.patch("/ocorrencias/999999999/devolver")
+
+    assert resposta.status_code == 404

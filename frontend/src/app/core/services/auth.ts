@@ -17,6 +17,7 @@ export class Auth {
   usuario = signal<UsuarioResponse | null>(null);
 
   podeCadastrar = computed(() => this.temFuncao('administrador', 'operador'));
+  podeDevolverDeOutro = computed(() => this.temFuncao('administrador', 'gestor'));
   podeVerRelatorios = computed(() => this.temFuncao('administrador', 'gestor', 'visitante'));
 
   private temFuncao(...funcoes: string[]): boolean {

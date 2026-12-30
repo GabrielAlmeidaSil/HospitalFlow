@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends
 from schemas.leito import CriarLeito, RespostaLeito, AtualizarLeito, AlterarSituacaoLeito, StatusLeito, ResumoLeitos
-from services.leito_service import criar_leito_service, listar_leitos_service, atualizar_leito_service, alterar_situacao_leito_service, resumo_leitos_service
+from services.leito_service import criar_leito_service, listar_leitos_service, atualizar_leito_service, alterar_situacao_leito_service, liberar_leito_service, colocar_leito_em_manutencao_service, resumo_leitos_service
 from database import get_db
 from dependencies import get_current_user, exigir_funcoes
 from models.usuario import FuncaoUsuario
@@ -64,6 +64,26 @@ def alterar_situacao_leito(leito_id: int, dados: AlterarSituacaoLeito, db: Sessi
     )
 
     return nova_situacao_leito
+
+
+@router.patch("/{leito_id}/liberar", response_model=RespostaLeito, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador"), FuncaoUsuario("gestor")))])
+def liberar_leito(leito_id: int, db: Session = Depends(get_db)):
+    leito_liberado = liberar_leito_service(
+        db=db,
+        leito_id=leito_id
+    )
+
+    return leito_liberado
+
+
+@router.patch("/{leito_id}/manutencao", response_model=RespostaLeito, dependencies=[Depends(exigir_funcoes(FuncaoUsuario("administrador"), FuncaoUsuario("operador"), FuncaoUsuario("gestor")))])
+def colocar_leito_em_manutencao(leito_id: int, db: Session = Depends(get_db)):
+    leito_em_manutencao = colocar_leito_em_manutencao_service(
+        db=db,
+        leito_id=leito_id
+    )
+
+    return leito_em_manutencao
 
 
 @router.get("/resumo", response_model=ResumoLeitos)

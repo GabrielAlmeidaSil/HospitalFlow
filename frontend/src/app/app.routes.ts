@@ -1,13 +1,8 @@
 import { Routes } from '@angular/router';
 import { Login } from './features/auth/pages/login/login';
-import { Dashboard } from './features/dashboard/pages/dashboard/dashboard';
 import { authGuard } from './core/guards/auth.guard';
+import { relatoriosGuard } from './core/guards/relatorios.guard';
 import { MainLayout } from './layout/main-layout/main-layout';
-import { Pacientes } from './features/pacientes/pages/pacientes/pacientes';
-import { Leitos } from './features/leitos/pages/leitos/leitos';
-import { Ocorrencias } from './features/ocorrencias/pages/ocorrencias/ocorrencias';
-import { Relatorios } from './features/relatorios/pages/relatorios/relatorios';
-import { Atendimentos } from './features/atendimentos/pages/atendimentos/atendimentos';
 
 export const routes: Routes = [
     {
@@ -24,12 +19,31 @@ export const routes: Routes = [
         component: MainLayout,
         canActivate: [authGuard],
         children: [
-            { path: 'dashboard', component: Dashboard },
-            { path: 'pacientes', component: Pacientes },
-            { path: 'leitos', component: Leitos },
-            { path: 'ocorrencias', component: Ocorrencias },
-            { path: 'relatorios', component: Relatorios },
-            { path: 'atendimentos', component: Atendimentos },
+            {
+                path: 'dashboard',
+                loadComponent: () => import('./features/dashboard/pages/dashboard/dashboard').then((m) => m.Dashboard)
+            },
+            {
+                path: 'pacientes',
+                loadComponent: () => import('./features/pacientes/pages/pacientes/pacientes').then((m) => m.Pacientes)
+            },
+            {
+                path: 'leitos',
+                loadComponent: () => import('./features/leitos/pages/leitos/leitos').then((m) => m.Leitos)
+            },
+            {
+                path: 'ocorrencias',
+                loadComponent: () => import('./features/ocorrencias/pages/ocorrencias/ocorrencias').then((m) => m.Ocorrencias)
+            },
+            {
+                path: 'relatorios',
+                canActivate: [relatoriosGuard],
+                loadComponent: () => import('./features/relatorios/pages/relatorios/relatorios').then((m) => m.Relatorios)
+            },
+            {
+                path: 'atendimentos',
+                loadComponent: () => import('./features/atendimentos/pages/atendimentos/atendimentos').then((m) => m.Atendimentos)
+            }
         ]
     }
 ];

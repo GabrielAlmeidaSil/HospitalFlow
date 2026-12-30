@@ -1,4 +1,5 @@
 <section>
+    <p-confirmdialog />
 
     <!-- MODAL NOVA OCORRÊNCIA -->
     <p-dialog header="Nova Ocorrência" [modal]="true" [(visible)]="visibleNova" [style]="{ width: '90vw', maxWidth: '32rem' }">
@@ -39,7 +40,7 @@
 
             <div class="flex justify-end gap-2">
                 <p-button label="Cancelar" severity="secondary" type="button" (onClick)="visibleNova = false" />
-                <p-button label="Salvar" type="submit" />
+                <p-button label="Salvar" type="submit" [loading]="salvando()" />
             </div>
         </form>
     </p-dialog>
@@ -132,7 +133,7 @@
 
             <div class="flex justify-end gap-2">
                 <p-button label="Cancelar" severity="secondary" type="button" (onClick)="visibleResolver = false" />
-                <p-button label="Resolver" type="submit" severity="success" />
+                <p-button label="Resolver" type="submit" severity="success" [loading]="salvando()" />
             </div>
         </form>
     </p-dialog>
@@ -252,7 +253,11 @@
                             <p-button icon="pi pi-eye" [text]="true" title="Ver detalhes" ariaLabel="Ver detalhes" (onClick)="abrirDetalhes(ocorrencia)" />
 
                             @if (ocorrencia.status === 'aberta' && !ehVisitante) {
-                                <p-button icon="pi pi-user-plus" [text]="true" title="Assumir" ariaLabel="Assumir" (onClick)="assumirOcorrencia(ocorrencia)" />
+                                <p-button icon="pi pi-user-plus" [text]="true" [loading]="processandoId() === ocorrencia.id" title="Assumir" ariaLabel="Assumir" (onClick)="assumirOcorrencia(ocorrencia)" />
+                            }
+
+                            @if (podeDevolver(ocorrencia)) {
+                                <p-button icon="pi pi-undo" [text]="true" severity="secondary" [loading]="processandoId() === ocorrencia.id" title="Devolver" ariaLabel="Devolver" (onClick)="devolverOcorrencia(ocorrencia)" />
                             }
 
                             @if (ocorrencia.status === 'em_resolucao' && usuario() && ocorrencia.responsavel?.id === usuario()?.id) {

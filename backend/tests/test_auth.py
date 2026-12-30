@@ -2,6 +2,7 @@ import pytest
 from sqlalchemy.orm import Session
 from models.usuario import UsuarioDB, FuncaoUsuario
 from security import gerar_senha_hash
+from services import limite_login
 
 
 @pytest.fixture
@@ -108,3 +109,50 @@ def test_consultar_usuario_token_invalido(client):
 
     assert resposta.status_code == 401
     assert resposta.json()["detail"] == "Token inválido"
+
+
+def test_login_bloqueia_depois_de_cinco_erros(client, usuario_cadastrado, dados_login):
+    senha_errada = {**dados_login, "senha": "SenhaErrada123"}
+
+    for _ in range(5):
+        assert client.post("/auth/login", json=senha_errada).status_code == 401
+
+    # NEM A SENHA CERTA ENTRA ENQUANTO ESTIVER BLOQUEADO
+    resposta = client.post("/auth/login", json=dados_login)
+
+    assert resposta.status_code == 429
+    assert resposta.json()["detail"] == "Muitas tentativas de login. Aguarde 5 minutos e tente novamente."
+
+    outro_email = client.post(
+        "/auth/login",
+        json={**senha_errada, "email": "outro@example.com"}
+    )
+
+    assert outro_email.status_code == 401
+
+
+def test_login_volta_depois_do_tempo(client, usuario_cadastrado, dados_login, monkeypatch):
+    senha_errada = {**dados_login, "senha": "SenhaErrada123"}
+
+    for _ in range(5):
+        client.post("/auth/login", json=senha_errada)
+
+    assert client.post("/auth/login", json=dados_login).status_code == 429
+
+    depois = limite_login.monotonic() + limite_login.JANELA_SEGUNDOS + 1
+    monkeypatch.setattr(limite_login, "monotonic", lambda: depois)
+
+    assert client.post("/auth/login", json=dados_login).status_code == 200
+
+
+def test_login_certo_zera_as_tentativas(client, usuario_cadastrado, dados_login):
+    senha_errada = {**dados_login, "senha": "SenhaErrada123"}
+
+    for _ in range(4):
+        client.post("/auth/login", json=senha_errada)
+
+    assert client.post("/auth/login", json=dados_login).status_code == 200
+
+    # SEM ZERAR, A SEGUNDA JÁ VOLTARIA BLOQUEADA
+    for _ in range(2):
+        assert client.post("/auth/login", json=senha_errada).status_code == 401

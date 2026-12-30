@@ -62,6 +62,13 @@ export class OcorrenciasService {
     )
   }
 
+  devolver(id: number) {
+    return this.http.patch<OcorrenciaResponse>(
+      `${this.apiUrl}/${id}/devolver`,
+      null
+    )
+  }
+
   resolver(id: number, dados: ResolverOcorrenciaRequest) {
     return this.http.patch<OcorrenciaResponse>(
       `${this.apiUrl}/${id}/resolver`,

@@ -80,6 +80,22 @@ export class LeitoService {
   }
 
 
+  liberar(id: number) {
+    return this.http.patch<LeitoResponse>(
+      `${this.apiUrl}/${id}/liberar`,
+      {}
+    );
+  }
+
+
+  colocarEmManutencao(id: number) {
+    return this.http.patch<LeitoResponse>(
+      `${this.apiUrl}/${id}/manutencao`,
+      {}
+    );
+  }
+
+
   resumo() {
     return this.http.get<ResumoLeitosResponse>(
       `${this.apiUrl}/resumo`

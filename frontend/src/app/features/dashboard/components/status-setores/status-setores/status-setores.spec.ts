@@ -12,6 +12,7 @@ describe('StatusSetores', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(StatusSetores);
+    fixture.componentRef.setInput('distribuicao', []);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

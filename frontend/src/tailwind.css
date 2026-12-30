@@ -1,2 +1,287 @@
+@layer theme, base, primeng, components, utilities;
+
 @import "tailwindcss";
 @import "tailwindcss-primeui";
+
+@theme {
+    --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+    --color-marinho: #012059;
+    --color-tela: #F4F7FB;
+    --color-linha: #E1E8F1;
+    --color-apoio: #56667F;
+}
+
+@layer base {
+    body {
+        color: #14233B;
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+
+@layer components {
+
+    /* BLOCO BRANCO QUE GUARDA O CONTEÚDO */
+    .painel {
+        background: #FFFFFF;
+        border: 1px solid var(--color-linha);
+        border-radius: 0.75rem;
+    }
+
+    .titulo-pagina {
+        font-size: 1.5rem;
+        line-height: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--color-marinho);
+    }
+
+    .titulo-painel {
+        font-size: 1rem;
+        line-height: 1.5rem;
+        font-weight: 600;
+        color: var(--color-marinho);
+    }
+
+    .link {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--p-primary-600);
+        border-radius: 0.25rem;
+    }
+
+    .link:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    /* BOTÕES DE OPÇÃO RÁPIDA */
+    .opcao {
+        min-height: 2.25rem;
+        padding: 0 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        color: var(--color-apoio);
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .opcao:hover {
+        border-color: var(--p-primary-300);
+        color: var(--p-primary-700);
+    }
+
+    .opcao:focus-visible {
+        outline: 2px solid var(--p-primary-color);
+        outline-offset: 2px;
+    }
+
+    .opcao-ativa {
+        color: var(--p-primary-700);
+        background: var(--p-primary-50);
+        border-color: var(--p-primary-300);
+    }
+
+    /* ETIQUETAS DE STATUS */
+    .selo {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 0.375rem;
+        padding: 0.125rem 0.5rem;
+        font-size: 0.8125rem;
+        line-height: 1.25rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .selo-azul { background: #E3EFFD; color: #004A99; }
+    .selo-verde { background: #DFF5EC; color: #0A6B4E; }
+    .selo-ambar { background: #FDF0D5; color: #7F4F00; }
+    .selo-laranja { background: #FFE9D6; color: #9A4306; }
+    .selo-vermelho { background: #FDE5E5; color: #AE1A1A; }
+    .selo-roxo { background: #EFE8FD; color: #5120A8; }
+    .selo-neutro { background: #EDF1F6; color: #4A5A72; }
+
+    .nome-link {
+        font-weight: 600;
+        text-align: start;
+        color: var(--color-marinho);
+        border-radius: 0.25rem;
+        cursor: pointer;
+    }
+
+    .nome-link:hover {
+        color: var(--p-primary-600);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .campo-data {
+        width: 100%;
+        min-width: 0;
+        height: 2.5rem;
+        padding: 0 0.75rem;
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: 0.375rem;
+    }
+
+    .campo-data:focus {
+        outline: none;
+        border-color: var(--p-primary-color);
+    }
+
+    /* TABELAS */
+    .tabela .p-datatable-thead > tr > th {
+        background: #F8FAFD;
+        color: var(--color-apoio);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .tabela .p-datatable-tbody > tr > td {
+        padding-block: 0.5rem;
+    }
+
+    .tabela .p-datatable-tbody > tr:hover {
+        background: #F8FAFD;
+    }
+
+    /* AÇÕES SEMPRE VISÍVEIS QUANDO A TABELA ROLA PARA O LADO */
+    @media (min-width: 1280px) {
+        .tabela .p-datatable-tbody > tr > td.celula-acoes,
+        .tabela .p-datatable-thead > tr > th.celula-acoes {
+            position: sticky;
+            right: 0;
+        }
+
+        .tabela .p-datatable-tbody > tr > td.celula-acoes {
+            background: #FFFFFF;
+        }
+
+        .tabela .p-datatable-tbody > tr:hover > td.celula-acoes {
+            background: #F8FAFD;
+        }
+    }
+
+    .tabela .p-paginator {
+        border-radius: 0 0 0.75rem 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    /* NO CELULAR E NO TABLET CADA LINHA VIRA UM CARTÃO */
+    @media (max-width: 1279px) {
+        .tabela .p-datatable-table {
+            display: block;
+            min-width: 0 !important;
+        }
+
+        .tabela .p-datatable-thead {
+            display: none;
+        }
+
+        .tabela .p-datatable-tbody {
+            display: block;
+        }
+
+        .tabela .p-datatable-tbody > tr {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+            gap: 0.75rem 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--color-linha);
+        }
+
+        .tabela .p-datatable-tbody > tr > td {
+            display: block;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            white-space: normal;
+        }
+
+        .tabela .p-datatable-tbody > tr > td[data-rotulo]::before {
+            content: attr(data-rotulo);
+            display: block;
+            margin-bottom: 0.125rem;
+            font-size: 0.75rem;
+            line-height: 1rem;
+            font-weight: 400;
+            color: var(--color-apoio);
+        }
+
+        .tabela .p-datatable-tbody > tr > td.celula-titulo,
+        .tabela .p-datatable-tbody > tr > td.celula-acoes,
+        .tabela .p-datatable-tbody > tr > td[colspan] {
+            grid-column: 1 / -1;
+        }
+
+        /* NO TOQUE O NOME DA AÇÃO APARECE EMBAIXO DO ÍCONE */
+        .tabela .celula-acoes p-button {
+            flex: 1;
+            max-width: 7rem;
+        }
+
+        .tabela .celula-acoes .p-button {
+            flex-direction: column;
+            gap: 0.25rem;
+            width: 100%;
+            min-height: 3rem;
+            padding: 0.25rem;
+        }
+
+        .tabela .celula-acoes .p-button::after {
+            content: attr(aria-label);
+            visibility: visible;
+            width: auto;
+            clip-path: none;
+            font-size: 0.6875rem;
+            line-height: 1rem;
+            white-space: nowrap;
+        }
+
+        .tabela .p-paginator-current {
+            order: -1;
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1279px) {
+        .tabela .p-datatable-tbody > tr {
+            grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+        }
+    }
+
+    /* LISTAS DOS FILTROS: MAIS ALTAS E COM ROLAGEM DISCRETA */
+    .p-select-list-container {
+        max-height: min(20rem, 50dvh) !important;
+    }
+
+    .p-select-list-container,
+    .p-dialog-content,
+    .p-drawer-content,
+    textarea {
+        scrollbar-width: thin;
+        scrollbar-color: #CBD5E1 transparent;
+    }
+
+    .p-toast {
+        max-width: calc(100vw - 2.5rem);
+    }
+
+    .p-dialog {
+        max-height: calc(100dvh - 2rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

@@ -27,7 +27,7 @@
             </div>
 
             <div class="flex flex-col gap-1 mb-4">
-                <label class="font-semibold">Setor <span class="text-gray-400 font-normal">(opcional)</span></label>
+                <label class="font-semibold">Setor <span class="text-apoio font-normal">(opcional)</span></label>
                 <p-select
                     formControlName="setor_id"
                     [options]="setores()"
@@ -42,7 +42,7 @@
             </div>
 
             <div class="flex flex-col gap-1 mb-8">
-                <label class="font-semibold">Leito <span class="text-gray-400 font-normal">(opcional)</span></label>
+                <label class="font-semibold">Leito <span class="text-apoio font-normal">(opcional)</span></label>
                 <p-select
                     formControlName="leito_id"
                     [options]="leitosDisponiveis()"
@@ -58,7 +58,7 @@
 
             <div class="flex justify-end gap-2">
                 <p-button label="Cancelar" severity="secondary" type="button" (onClick)="visibleNovo = false" />
-                <p-button label="Salvar" type="submit" styleClass="bg-[#012059] border-[#012059]" />
+                <p-button label="Salvar" type="submit" />
             </div>
         </form>
     </p-dialog>
@@ -72,9 +72,6 @@
         (onHide)="resetarHistorico()"
     >
         @if (atendimentoSelecionado(); as atendimento) {
-            <!-- <div class="grid grid-cols-2 gap-4">
-               
-            </div> -->
             <p-tabs 
                 [value]="abaDetalhes()"
                 (valueChange)="trocarAbasDetalhes($event)"
@@ -88,42 +85,42 @@
                     <p-tabpanel value="geral">
                         <div class="grid grid-cols-2 gap-4">
                              <div class="col-span-2">
-                    <p class="text-sm text-gray-500">Paciente</p>
+                    <p class="text-sm text-apoio">Paciente</p>
                     <p class="font-semibold">{{ atendimento.paciente.nome }}</p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">CPF</p>
+                        <p class="text-sm text-apoio">CPF</p>
                         <p>{{ formatarCpf(atendimento.paciente.cpf) }}</p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">Status</p>
+                        <p class="text-sm text-apoio">Status</p>
                         <p>{{ nomeStatus[atendimento.status] }}</p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">Setor</p>
+                        <p class="text-sm text-apoio">Setor</p>
                         <p>{{ atendimento.setor?.nome ?? '—' }}</p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">Leito</p>
+                        <p class="text-sm text-apoio">Leito</p>
                         <p>{{ atendimento.leito?.codigo ?? '—' }}</p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">Data de entrada</p>
+                        <p class="text-sm text-apoio">Data de entrada</p>
                         <p>{{ atendimento.data_entrada | date:'dd/MM/yyyy HH:mm' }}</p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">Data de saída</p>
+                        <p class="text-sm text-apoio">Data de saída</p>
                         <p>{{ atendimento.data_saida ? (atendimento.data_saida | date:'dd/MM/yyyy HH:mm') : '—' }}</p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">Situação</p>
+                        <p class="text-sm text-apoio">Situação</p>
                         <p>{{ atendimento.data_saida ? 'Encerrado' : 'Em aberto' }}</p>
                     </div>
                         </div>
@@ -132,11 +129,7 @@
                     <p-tabpanel value="historico">
                         @if (abaDetalhes() === 'historico') {
                             @if (carregandoHistorico()) {
-                                <div class="flex flex-col items-center gap-3 py-8">
-                                    <i class="pi pi-spin pi-spinner text-3xl text-[#046096]"></i>
-
-                                    <p class="text-gray-500">Carregando movimentações...</p>                                        
-                                </div>
+                                <app-esqueleto [linhas]="3" />
                             } @else if (erroHistorico()) {
                                 <p class="text-red-600 py-4">{{ erroHistorico() }}</p>
                             } @else {
@@ -174,7 +167,7 @@
 
         <div class="flex justify-end gap-2">
             <p-button label="Cancelar" severity="secondary" type="button" (onClick)="visibleStatus = false" />
-            <p-button label="Salvar" styleClass="bg-[#012059] border-[#012059]" (onClick)="salvarStatus()" />
+            <p-button label="Salvar" (onClick)="salvarStatus()" />
         </div>
     </p-dialog>
 
@@ -189,10 +182,10 @@
             @if (atendimentoSelecionado(); as atendimento) {
                 <span class="block mb-4">{{ atendimento.paciente.nome }}</span>
 
-                <div class="bg-[#F1F6FC] rounded-lg p-3 mb-6">
-                    <p class="text-sm text-gray-500">Localização atual</p>
+                <div class="bg-tela rounded-lg p-3 mb-6">
+                    <p class="text-sm text-apoio">Localização atual</p>
                     <p class="font-semibold">
-                        <i class="pi pi-building text-gray-500 me-2"></i>{{ atendimento.setor?.nome ?? 'Sem setor' }}
+                        <i class="pi pi-building text-apoio me-2"></i>{{ atendimento.setor?.nome ?? 'Sem setor' }}
                         · Leito {{ atendimento.leito?.codigo ?? '—' }}
                     </p>
                 </div>
@@ -213,7 +206,7 @@
             </div>
 
             <div class="flex flex-col gap-1 mb-8">
-                <label class="font-semibold">Novo leito <span class="text-gray-400 font-normal">(opcional)</span></label>
+                <label class="font-semibold">Novo leito <span class="text-apoio font-normal">(opcional)</span></label>
                 <p-select
                     formControlName="leito_id"
                     [options]="leitosDisponiveis()"
@@ -229,721 +222,127 @@
 
             <div class="flex justify-end gap-2">
                 <p-button label="Cancelar" severity="secondary" type="button" (onClick)="visibleTransferencia = false" />
-                <p-button label="Transferir" type="submit" styleClass="bg-[#012059] border-[#012059]" />
+                <p-button label="Transferir" type="submit" />
             </div>
         </form>
     </p-dialog>
 
-    <!-- INTRODUÇÃO ATENDIMENTOS -->
-    <div class="flex items-center">
-
-        <i
-            class="pi pi-wave-pulse p-2 bg-[#E5F4FD] text-[#046096] text-4xl rounded-xl"
-        ></i>
-
-        <div class="flex flex-col ms-3">
-
-            <h1 class="text-2xl md:text-3xl font-medium">
-                Atendimentos
-            </h1>
-
-            <p class="text-gray-500 mt-1">
-                Gerencie os atendimentos dos pacientes,
-                acompanhe o status, setor, leito e o histórico
-                de internações.
-            </p>
-
+    <!-- CABEÇALHO -->
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-5">
+        <div>
+            <h1 class="titulo-pagina">Atendimentos</h1>
+            <p class="text-apoio mt-0.5">Entradas, transferências e altas dos pacientes.</p>
         </div>
 
+        @if (podeCadastrar()) {
+            <p-button label="Novo atendimento" icon="pi pi-plus" class="shrink-0" styleClass="whitespace-nowrap" (onClick)="abrirNovo()" />
+        }
     </div>
 
+    <app-indicadores
+        [carregando]="!resumoCarregado()"
+        [itens]="[
+            { rotulo: 'Total', valor: resumo().total },
+            { rotulo: 'Em atendimento', valor: resumo().em_atendimento, percentual: calcularPercentual(resumo().em_atendimento), cor: '#006CD7' },
+            { rotulo: 'Em observação', valor: resumo().observacao, percentual: calcularPercentual(resumo().observacao), cor: '#E8A317' },
+            { rotulo: 'Internados', valor: resumo().internados, percentual: calcularPercentual(resumo().internados), cor: '#7A45D6' },
+            { rotulo: 'Altas', valor: resumo().altas, percentual: calcularPercentual(resumo().altas), cor: '#12A37A' }
+        ]"
+    />
 
-    <!-- CARDS -->
-    <div
-        class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-5 my-6 md:my-10 gap-4"
-    >
+    <div class="painel">
+        <!-- FILTROS -->
+        <div class="grid grid-cols-2 items-end gap-3 p-4 border-b border-linha md:grid-cols-4 xl:flex">
+            <p-iconfield iconPosition="left" class="col-span-2 md:col-span-4 xl:flex-2 xl:min-w-64">
+                <p-inputicon class="pi pi-search" />
+                <input type="search" pInputText placeholder="Buscar por paciente ou CPF..." aria-label="Buscar atendimento" class="w-full" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="listarAtendimentos()" />
+            </p-iconfield>
 
-        <!-- TOTAL -->
-        <div
-            class="border rounded-xl border-gray-200 col-span-2 2xl:col-span-1"
-        >
-
-            <div class="flex flex-col sm:flex-row p-3">
-
-                <div>
-                    <i
-                        class="pi pi-wave-pulse p-2 bg-[#E5F4FD] text-[#046096] text-4xl rounded-xl"
-                    ></i>
-                </div>
-
-                <div class="mt-3 sm:mt-0 sm:ms-4">
-
-                    <h3 class="font-medium">
-                        Total de Atendimentos
-                    </h3>
-
-                    <h1 class="font-bold text-4xl mt-2 mb-1">
-                        {{ resumo().total }}
-                    </h1>
-
-                </div>
-
+            <div class="flex flex-col gap-1 min-w-0 xl:flex-1 xl:min-w-36">
+                <label for="filtro-status" class="text-sm text-apoio">Status</label>
+                <p-select inputId="filtro-status" [options]="statusOpcoes" optionLabel="nome" optionValue="valor" [ngModel]="statusSelecionado()" (ngModelChange)="statusSelecionado.set($event); listarAtendimentos()" class="w-full" />
             </div>
 
-        </div>
-
-
-        <!-- EM ATENDIMENTO -->
-        <div class="border rounded-xl border-gray-200">
-
-            <div class="flex flex-col sm:flex-row p-3">
-
-                <div>
-                    <i
-                        class="pi pi-clipboard p-2 bg-[#E4F9F7] text-[#0F966E] text-4xl rounded-xl"
-                    ></i>
-                </div>
-
-                <div class="flex-1 mt-3 sm:mt-0 sm:ms-4">
-
-                    <h3 class="font-medium">
-                        Em atendimento
-                    </h3>
-
-                    <div
-                        class="flex justify-between items-end gap-3"
-                    >
-
-                        <h1
-                            class="font-bold text-4xl mt-2 mb-1"
-                        >
-                            {{ resumo().em_atendimento }}
-                        </h1>
-
-                        <p
-                            class="bg-[#E4F9F7] text-[#0F966E] text-sm font-semibold rounded-md px-2.5 py-0.5 mt-1"
-                        >
-                            {{
-                                calcularPercentual(
-                                    resumo().em_atendimento
-                                )
-                            }}%
-                        </p>
-
-                    </div>
-
-                </div>
-
+            <div class="flex flex-col gap-1 min-w-0 xl:flex-1 xl:min-w-36">
+                <label for="filtro-setor" class="text-sm text-apoio">Setor</label>
+                <p-select inputId="filtro-setor" [options]="setores()" optionLabel="nome" optionValue="id" [ngModel]="setorSelecionado()" (ngModelChange)="setorSelecionado.set($event); listarAtendimentos()" placeholder="Todos" [showClear]="true" class="w-full" />
             </div>
 
-        </div>
-
-
-        <!-- OBSERVAÇÃO -->
-        <div class="border rounded-xl border-gray-200">
-            <div class="flex flex-col sm:flex-row p-3">
-                <div>
-                    <i
-                        class="pi pi-eye p-2 bg-[#FEF2DC] text-[#E59930] text-4xl rounded-xl"
-                    ></i>
-                </div>
-
-                <div class="flex-1 mt-3 sm:mt-0 sm:ms-4">
-                    <h3 class="font-medium">
-                        Em Observação
-                    </h3>
-                    <div
-                        class="flex justify-between items-end gap-3"
-                    >
-                        <h1
-                            class="font-bold text-4xl mt-2 mb-1"
-                        >
-                            {{ resumo().observacao }}
-                        </h1>
-                        <p
-                            class="bg-[#FEF2DC] text-[#E59930] text-sm font-semibold rounded-md px-2.5 py-0.5 mt-1"
-                        >
-                            {{
-                                calcularPercentual(
-                                    resumo().observacao
-                                )
-                            }}%
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-        <!-- INTERNADOS -->
-        <div class="border rounded-xl border-gray-200">
-
-            <div class="flex flex-col sm:flex-row p-3">
-
-                <div>
-                    <i
-                        class="pi pi-home p-2 bg-[#F5EFFE] text-[#5201BF] text-4xl rounded-xl"
-                    ></i>
-                </div>
-
-                <div class="flex-1 mt-3 sm:mt-0 sm:ms-4">
-
-                    <h3 class="font-medium">
-                        Internados
-                    </h3>
-
-                    <div
-                        class="flex justify-between items-end gap-3"
-                    >
-
-                        <h1
-                            class="font-bold text-4xl mt-2 mb-1"
-                        >
-                            {{ resumo().internados }}
-                        </h1>
-
-                        <p
-                            class="bg-[#F5EFFE] text-[#5201BF] text-sm font-semibold rounded-md px-2.5 py-0.5 mt-1"
-                        >
-                            {{
-                                calcularPercentual(
-                                    resumo().internados
-                                )
-                            }}%
-                        </p>
-
-                    </div>
-
-                </div>
-
+            <div class="flex flex-col gap-1 min-w-0 xl:flex-1 xl:min-w-36">
+                <label for="filtro-situacao" class="text-sm text-apoio">Situação</label>
+                <p-select inputId="filtro-situacao" [options]="situacaoOpcoes" optionLabel="nome" optionValue="valor" [ngModel]="situacaoSelecionada()" (ngModelChange)="situacaoSelecionada.set($event); listarAtendimentos()" class="w-full" />
             </div>
 
+            <p-button label="Atualizar" icon="pi pi-refresh" severity="secondary" [outlined]="true" class="" styleClass="w-full whitespace-nowrap" (onClick)="atualizarDados()" />
         </div>
 
-
-        <!-- ALTAS -->
-        <div class="border rounded-xl border-gray-200">
-            <div class="flex flex-col sm:flex-row p-3">
-
-                <div>
-                    <i
-                        class="pi pi-check p-2 bg-[#E2FAF4] text-[#079A80] text-4xl rounded-xl"
-                    ></i>
-                </div>
-
-                <div class="flex-1 mt-3 sm:mt-0 sm:ms-4">
-
-                    <h3 class="font-medium">
-                        Altas
-                    </h3>
-
-                    <div
-                        class="flex justify-between items-end gap-3"
-                    >
-                        <h1
-                            class="font-bold text-4xl mt-2 mb-1"
-                        >
-                            {{ resumo().altas }}
-                        </h1>
-
-                        <p
-                            class="bg-[#E2FAF4] text-[#079A80] text-sm font-semibold rounded-md px-2.5 py-0.5 mt-1"
-                        >
-                            {{
-                                calcularPercentual(
-                                    resumo().altas
-                                )
-                            }}%
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- FILTROS -->
-    <div class="flex flex-wrap items-end gap-4 mb-6">
-
-        <!-- BUSCA -->
-        <p-iconfield
-            iconPosition="left"
-            class="flex-1 min-w-56"
-        >
-            <p-inputicon class="pi pi-search" />
-
-            <input
-                type="text"
-                pInputText
-                placeholder="Buscar por paciente (nome ou CPF)..."
-                class="w-full"
-
-                [ngModel]="busca()"
-
-                (ngModelChange)="
-                    busca.set($event)
-                "
-
-                (keyup.enter)="
-                    listarAtendimentos()
-                "
-            />
-        </p-iconfield>
-
-
-        <!-- STATUS -->
-        <div
-            class="flex flex-col gap-1 flex-1 min-w-40"
-        >
-            <label class="text-sm text-gray-600">
-                Status
-            </label>
-
-            <p-select
-                [options]="statusOpcoes"
-
-                optionLabel="nome"
-                optionValue="valor"
-
-                [ngModel]="statusSelecionado()"
-
-                (ngModelChange)="
-                    statusSelecionado.set($event);
-                    listarAtendimentos()
-                "
-
-                placeholder="Todos os status"
-
-                class="w-full"
-            />
-        </div>
-
-
-        <!-- SETOR -->
-        <div
-            class="flex flex-col gap-1 flex-1 min-w-40"
-        >
-            <label class="text-sm text-gray-600">
-                Setor
-            </label>
-
-            <p-select
-                [options]="setores()"
-
-                optionLabel="nome"
-                optionValue="id"
-
-                [ngModel]="setorSelecionado()"
-
-                (ngModelChange)="
-                    setorSelecionado.set($event);
-                    listarAtendimentos()
-                "
-
-                placeholder="Todos os setores"
-
-                [showClear]="true"
-
-                class="w-full"
-            />
-        </div>
-
-
-        <!-- SITUAÇÃO -->
-        <div
-            class="flex flex-col gap-1 flex-1 min-w-40"
-        >
-            <label class="text-sm text-gray-600">
-                Situação
-            </label>
-
-            <p-select
-                [options]="situacaoOpcoes"
-
-                optionLabel="nome"
-                optionValue="valor"
-
-                [ngModel]="situacaoSelecionada()"
-
-                (ngModelChange)="
-                    situacaoSelecionada.set($event);
-                    listarAtendimentos()
-                "
-
-                placeholder="Todos"
-
-                class="w-full"
-            />
-
-        </div>
-
-        <!-- AÇÕES -->
-        <div class="flex gap-3 w-full sm:w-auto">
-
-            <p-button
-                label="Atualizar"
-                icon="pi pi-refresh"
-                [outlined]="true"
-
-                (onClick)="atualizarDados()"
-
-                class="flex-1 sm:flex-none"
-
-                styleClass="
-                    w-full
-                    whitespace-nowrap
-                    text-[#012059]
-                    border-[#012059]
-                    hover:bg-[#E6F1FC]
-                "
-            />
-
-            @if (!ehVisitante) {
-                <p-button
-                    label="Novo Atendimento"
-                    icon="pi pi-plus"
-
-                    (onClick)="abrirNovo()"
-
-                    class="flex-1 sm:flex-none"
-
-                    styleClass="
-                        w-full
-                        whitespace-nowrap
-                        bg-[#012059]
-                        border-[#012059]
-                    "
-                />
-            }
-        </div>
-    </div>
-
-
-    <!-- TABELA -->
-    <div
-        class="border rounded-xl border-gray-200 overflow-hidden"
-    >
-        <p-table 
+        <!-- TABELA -->
+        <p-table
+            class="tabela block"
             [value]="atendimentos()"
-            [loading]="carregando()"
+            [loading]="carregando() && atendimentos().length > 0"
             [paginator]="true"
             [rows]="8"
             [rowsPerPageOptions]="[8, 16, 24]"
             [showCurrentPageReport]="true"
-            currentPageReportTemplate="
-                Exibindo {first} a {last}
-                de {totalRecords} atendimentos
-            "
-            [tableStyle]="{
-                'min-width': '70rem'
-            }"
+            currentPageReportTemplate="{first} a {last} de {totalRecords} atendimentos"
+            [tableStyle]="{ 'min-width': '60rem' }"
         >
-            <!-- HEADER -->
             <ng-template #header>
                 <tr>
-                    <th
-                        class="bg-[#F1F6FC]"
-                    >
-                        Paciente
-                    </th>
-
-                    <th
-                        class="bg-[#F1F6FC]"
-                    >
-                        CPF
-                    </th>
-
-                    <th
-                        pSortableColumn="status"
-                        class="bg-[#F1F6FC]"
-                    >
-                        Status
-
-                        <p-sortIcon
-                            field="status"
-                        />
-                    </th>
-
-                    <th
-                        class="bg-[#F1F6FC]"
-                    >
-                        Setor
-                    </th>
-
-                    <th
-                        class="bg-[#F1F6FC]"
-                    >
-                        Leito
-                    </th>
-
-                    <th
-                        pSortableColumn="data_entrada"
-                        class="bg-[#F1F6FC]"
-                    >
-                        Data de Entrada
-
-                        <p-sortIcon
-                            field="data_entrada"
-                        />
-                    </th>
-
-                    <th
-                        pSortableColumn="data_saida"
-                        class="bg-[#F1F6FC]"
-                    >
-                        Data de Saída
-
-                        <p-sortIcon
-                            field="data_saida"
-                        />
-                    </th>
-
-                    <th
-                        class="bg-[#F1F6FC]"
-                    >
-                        Situação
-                    </th>
-
-                    <th
-                        class="bg-[#F1F6FC] text-center"
-                    >
-                        Ações
-                    </th>
+                    <th>Paciente</th>
+                    <th>CPF</th>
+                    <th pSortableColumn="status">Status <p-sortIcon field="status" /></th>
+                    <th>Setor</th>
+                    <th>Leito</th>
+                    <th pSortableColumn="data_entrada">Entrada <p-sortIcon field="data_entrada" /></th>
+                    <th pSortableColumn="data_saida">Saída <p-sortIcon field="data_saida" /></th>
+                    <th class="celula-acoes text-end">Ações</th>
                 </tr>
             </ng-template>
 
-            <!-- SEM DADOS -->
             <ng-template #emptymessage>
                 <tr>
-                    <td
-                        colspan="9"
-                        class="text-center py-10 text-gray-500"
-                    >
-                        Nenhum atendimento encontrado.
+                    <td colspan="8">
+                        @if (carregando()) {
+                            <app-esqueleto [linhas]="6" />
+                        } @else {
+                            <app-estado-vazio icone="pi pi-wave-pulse" titulo="Nenhum atendimento encontrado" texto="Confira a busca ou mude os filtros." />
+                        }
                     </td>
                 </tr>
-
             </ng-template>
 
-            <!-- BODY -->
-            <ng-template #body
-                let-atendimento
-            >
+            <ng-template #body let-atendimento>
                 <tr>
-                    <!-- PACIENTE -->
-                    <td>
-                        <div class="flex items-center gap-3">
-                            <i
-                                class="pi pi-user bg-[#E5F4FD] text-[#046096] rounded-full p-2.5"
-                            ></i>
-
-                            <span class="font-semibold">
-                                {{ atendimento.paciente.nome }}
-                            </span>
-                        </div>
-                    </td>
-
-                    <!-- CPF -->
-                    <td class="text-gray-600">
-
-                        {{
-                            formatarCpf(
-                                atendimento.paciente.cpf
-                            )
-                        }}
-
-                    </td>
-
-                    <!-- STATUS -->
-                    <td>
+                    <td class="celula-titulo font-semibold">{{ atendimento.paciente.nome }}</td>
+                    <td data-rotulo="CPF" class="whitespace-nowrap">{{ formatarCpf(atendimento.paciente.cpf) }}</td>
+                    <td data-rotulo="Status">
                         @switch (atendimento.status) {
-                            @case ('em_atendimento') {
-
-                                <span
-                                    class="bg-[#E5F4FD] text-[#046096] text-sm font-semibold rounded-full px-2.5 py-1 whitespace-nowrap"
-                                >
-
-                                    <i
-                                        class="pi pi-circle-fill text-[0.5rem] me-1"
-                                    ></i>
-
-                                    Em atendimento
-
-                                </span>
-
-                            }
-
-                            @case ('observacao') {
-
-                                <span
-                                    class="bg-[#FEF2DC] text-[#E59930] text-sm font-semibold rounded-full px-2.5 py-1 whitespace-nowrap"
-                                >
-
-                                    <i
-                                        class="pi pi-circle-fill text-[0.5rem] me-1"
-                                    ></i>
-
-                                    Em observação
-
-                                </span>
-
-                            }
-
-                            @case ('internado') {
-
-                                <span
-                                    class="bg-[#F5EFFE] text-[#5201BF] text-sm font-semibold rounded-full px-2.5 py-1 whitespace-nowrap"
-                                >
-
-                                    <i
-                                        class="pi pi-circle-fill text-[0.5rem] me-1"
-                                    ></i>
-
-                                    Internado
-
-                                </span>
-
-                            }
-
-                            @case ('alta') {
-
-                                <span
-                                    class="bg-[#E2FAF4] text-[#079A80] text-sm font-semibold rounded-full px-2.5 py-1 whitespace-nowrap"
-                                >
-
-                                    <i
-                                        class="pi pi-circle-fill text-[0.5rem] me-1"
-                                    ></i>
-
-                                    Alta
-
-                                </span>
-
-                            }
+                            @case ('em_atendimento') { <span class="selo selo-azul">Em atendimento</span> }
+                            @case ('observacao') { <span class="selo selo-ambar">Em observação</span> }
+                            @case ('internado') { <span class="selo selo-roxo">Internado</span> }
+                            @case ('alta') { <span class="selo selo-verde">Alta</span> }
                         }
                     </td>
-
-                    <!-- SETOR -->
-                    <td class="whitespace-nowrap">
-
-                        <i
-                            class="pi pi-building text-gray-500 me-2"
-                        ></i>
-
-                        {{
-                            atendimento.setor?.nome
-                            ?? '—'
-                        }}
-
-                    </td>
-
-                    <!-- LEITO -->
-                    <td>
-
-                        {{
-                            atendimento.leito?.codigo
-                            ?? '—'
-                        }}
-
-                    </td>
-
-                    <!-- ENTRADA -->
-                    <td
-                        class="text-gray-600 whitespace-nowrap"
-                    >
-
-                        {{
-                            atendimento.data_entrada
-                            | date:'dd/MM/yyyy HH:mm'
-                        }}
-
-                    </td>
-
-                    <!-- SAÍDA -->
-                    <td
-                        class="text-gray-600 whitespace-nowrap"
-                    >
-
+                    <td data-rotulo="Setor">{{ atendimento.setor?.nome ?? '—' }}</td>
+                    <td data-rotulo="Leito" class="whitespace-nowrap">{{ atendimento.leito?.codigo ?? '—' }}</td>
+                    <td data-rotulo="Entrada" class="whitespace-nowrap">{{ atendimento.data_entrada | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td data-rotulo="Saída" class="whitespace-nowrap">
                         @if (atendimento.data_saida) {
-
-                            {{
-                                atendimento.data_saida
-                                | date:'dd/MM/yyyy HH:mm'
-                            }}
-
+                            {{ atendimento.data_saida | date:'dd/MM/yyyy HH:mm' }}
                         } @else {
-
-                            <span
-                                class="text-gray-400"
-                            >
-                                —
-                            </span>
-
+                            <span class="text-apoio">Em aberto</span>
                         }
-
                     </td>
+                    <td class="celula-acoes">
+                        <div class="flex justify-end gap-1">
+                            <p-button icon="pi pi-eye" [text]="true" title="Ver detalhes" ariaLabel="Ver detalhes" (onClick)="abrirDetalhes(atendimento)" />
 
-                    <!-- SITUAÇÃO -->
-                    <td>
-
-                        @if (!atendimento.data_saida) {
-
-                            <span
-                                class="bg-[#E4F9F7] text-[#0F966E] text-sm font-semibold rounded-full px-2.5 py-1 whitespace-nowrap"
-                            >
-                                Em aberto
-                            </span>
-
-                        } @else {
-
-                            <span
-                                class="bg-gray-100 text-gray-600 text-sm font-semibold rounded-full px-2.5 py-1 whitespace-nowrap"
-                            >
-                                Encerrado
-                            </span>
-
-                        }
-
-                    </td>
-
-                    <!-- AÇÕES -->
-                    <td>
-
-                        <div
-                            class="flex justify-center gap-2"
-                        >
-
-                            <p-button
-                                icon="pi pi-eye"
-                                [outlined]="true"
-                                size="small"
-                                (onClick)="abrirDetalhes(atendimento)"
-                            />
-
-                            @if (!atendimento.data_saida && !ehVisitante) {
-
-                                <p-button
-                                    icon="pi pi-pencil"
-                                    [outlined]="true"
-                                    size="small"
-                                    (onClick)="abrirAlterarStatus(atendimento)"
-                                />
-
-                                <p-button
-                                    icon="pi pi-arrow-right-arrow-left"
-                                    [outlined]="true"
-                                    size="small"
-                                    (onClick)="abrirTransferencia(atendimento)"
-                                />
-
-                                <p-button
-                                    icon="pi pi-sign-out"
-                                    severity="success"
-                                    [outlined]="true"
-                                    size="small"
-                                    (onClick)="darAlta(atendimento)"
-                                />
-
+                            @if (!atendimento.data_saida && podeCadastrar()) {
+                                <p-button icon="pi pi-pencil" [text]="true" title="Alterar status" ariaLabel="Alterar status" (onClick)="abrirAlterarStatus(atendimento)" />
+                                <p-button icon="pi pi-arrow-right-arrow-left" [text]="true" title="Transferir" ariaLabel="Transferir" (onClick)="abrirTransferencia(atendimento)" />
+                                <p-button icon="pi pi-sign-out" [text]="true" severity="success" title="Dar alta" ariaLabel="Dar alta" (onClick)="darAlta(atendimento)" />
                             }
                         </div>
                     </td>

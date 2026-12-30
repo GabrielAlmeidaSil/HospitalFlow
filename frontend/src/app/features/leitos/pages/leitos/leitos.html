@@ -4,218 +4,202 @@
         <form [formGroup]="formLeito" (ngSubmit)="salvar()">
             <span class="block mb-8">{{ leitoEmEdicao() ? 'Altere os dados do leito' : 'Crie um novo leito' }}</span>
 
-            <div class="flex items-center gap-4 mb-4">
-                <label for="codigo" class="font-semibold w-24">Código</label>
-                <input pInputText id="codigo" formControlName="codigo" class="flex-auto" autocomplete="off" placeholder="UTI-01" />
+            <div class="flex flex-col gap-1 mb-4">
+                <label for="codigo" class="font-semibold">Código</label>
+                <input pInputText id="codigo" formControlName="codigo" class="w-full" autocomplete="off" placeholder="UTI-01" />
             </div>
 
-            <div class="flex items-center gap-4 mb-8">
-                <label for="setor" class="font-semibold w-24">Setor</label>
-                <div>
-                    <p-select formControlName="setor_id" [options]="setores()" optionLabel="nome" optionValue="id" placeholder="Selecione um Setor" class="w-full md:w-56" />
-                </div>
+            <div class="flex flex-col gap-1 mb-8">
+                <label for="setor" class="font-semibold">Setor</label>
+                <p-select inputId="setor" formControlName="setor_id" [options]="setores()" optionLabel="nome" optionValue="id" placeholder="Selecione um setor" appendTo="body" class="w-full" />
             </div>
 
             <div class="flex justify-end gap-2">
                 <p-button label="Cancelar" severity="secondary" type="button" (onClick)="visible = false" />
-                <p-button label="Salvar" type="submit" styleClass="bg-[#046096] text-[#E5F4FD] border-none" />
+                <p-button label="Salvar" type="submit" />
             </div>
         </form>
     </p-dialog>
 
-    <div class="flex items-center">
-        <i class="pi pi-building p-2 bg-[#E5F4FD] text-[#046096] text-4xl rounded-xl"></i>
-        <div class="flex flex-col ms-3">
-            <h1 class="text-2xl md:text-3xl font-medium">Leitos</h1>
-            <p class="text-gray-500 mt-1">Gerencie os leitos do hospital por setor, status e disponibilidade.</p>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-5 my-6 md:my-10 gap-4">
-        <div class="border rounded-xl border-gray-200 col-span-2 2xl:col-span-1">
-            <div class="flex flex-col sm:flex-row p-3">
+    <!-- MODAL DETALHES DO LEITO -->
+    <p-dialog [header]="'Leito ' + (leitoSelecionado()?.codigo ?? '')" [modal]="true" [dismissableMask]="true" [(visible)]="detalhesVisivel" [style]="{ width: '90vw', maxWidth: '25rem' }">
+        @if (leitoSelecionado(); as leito) {
+            <dl class="grid grid-cols-2 gap-x-4 gap-y-4">
                 <div>
-                    <i class="pi pi-building p-2 bg-[#E5F4FD] text-[#046096] text-4xl rounded-xl"></i>
+                    <dt class="text-sm text-apoio">Setor</dt>
+                    <dd>{{ leito.setor.nome }}</dd>
                 </div>
-                <div class="mt-3 sm:mt-0 sm:ms-4">
-                    <h3 class="font-medium">Total de Leitos</h3>
-
-                    <div class="flex items-center gap-3">
-                        <h1 class="font-bold text-4xl mt-2 mb-1">{{ resumo().total }}</h1>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="border rounded-xl border-gray-200">
-            <div class="flex flex-col sm:flex-row p-3">
                 <div>
-                    <i class="pi pi-check p-2 bg-[#E4F9F7] text-[#0F966E] text-4xl rounded-xl"></i>
+                    <dt class="text-sm text-apoio">Status</dt>
+                    <dd>
+                        <span class="selo" [class]="aparencia[leito.status].selo">{{ aparencia[leito.status].nome }}</span>
+                    </dd>
                 </div>
-                <div class="mt-3 sm:mt-0 sm:ms-4">
-                    <h3 class="font-medium">Disponíveis</h3>
-
-                    <div class="flex justify-between items-end gap-3">
-                        <h1 class="font-bold text-4xl mt-2 mb-1">{{ resumo().disponiveis }}</h1>
-                        <p class="bg-[#E4F9F7] text-[#0F966E] text-sm font-semibold rounded-md px-2.5 py-0.5 mt-1">{{ calcularPercentuais(resumo().disponiveis) }}%</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="border rounded-xl border-gray-200">
-            <div class="flex flex-col sm:flex-row p-3">
                 <div>
-                    <i class="pi pi-ban p-2 bg-[#FDE8E8] text-[#C81E1E] text-4xl rounded-xl"></i>
+                    <dt class="text-sm text-apoio">Situação</dt>
+                    <dd>{{ leito.ativo ? 'Ativo' : 'Inativo' }}</dd>
                 </div>
-                <div class="mt-3 sm:mt-0 sm:ms-4">
-                    <h3 class="font-medium">Ocupados</h3>
 
-                    <div class="flex justify-between items-end gap-3">
-                        <h1 class="font-bold text-4xl mt-2 mb-1">{{ resumo().ocupados }}</h1>
-                        <p class="bg-[#FDE8E8] text-[#C81E1E] text-sm font-semibold rounded-md px-2.5 py-0.5 mt-1">{{ calcularPercentuais(resumo().ocupados) }}%</p>
+                @if (ocupantes()[leito.id]; as ocupante) {
+                    <div class="col-span-2">
+                        <dt class="text-sm text-apoio">Paciente</dt>
+                        <dd class="font-semibold">{{ ocupante.paciente.nome }}</dd>
+                        <dd class="text-sm text-apoio">Entrada em {{ ocupante.data_entrada | date:"dd/MM 'às' HH:mm" }}, {{ ocupante.data_entrada | tempoRelativo }}</dd>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="border rounded-xl border-gray-200">
-            <div class="flex flex-col sm:flex-row p-3">
-                <div>
-                    <i class="pi pi-shield p-2 bg-[#FDF5E1] text-[#CE941B] text-4xl rounded-xl"></i>
-                </div>
-                <div class="mt-3 sm:mt-0 sm:ms-4">
-                    <h3 class="font-medium">Em Higienização</h3>
-
-                    <div class="flex justify-between items-end gap-3">
-                        <h1 class="font-bold text-4xl mt-2 mb-1">{{ resumo().higienizacao }}</h1>
-                        <p class="bg-[#FDF5E1] text-[#CE941B] text-sm font-semibold rounded-md px-2.5 py-0.5 mt-1">{{ calcularPercentuais(resumo().higienizacao) }}%</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="border rounded-xl border-gray-200">
-            <div class="flex flex-col sm:flex-row p-3">
-                <div>
-                    <i class="pi pi-wrench p-2 bg-[#EEE3FD] text-[#5F13AE] text-4xl rounded-xl"></i>
-                </div>
-                <div class="mt-3 sm:mt-0 sm:ms-4">
-                    <h3 class="font-medium">Em Manutenção</h3>
-
-                    <div class="flex justify-between items-end gap-3">
-                        <h1 class="font-bold text-4xl mt-2 mb-1">{{ resumo().manutencao }}</h1>
-                        <p class="bg-[#EEE3FD] text-[#5F13AE] text-sm font-semibold rounded-md px-2.5 py-0.5 mt-1">{{ calcularPercentuais(resumo().manutencao) }}%</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="flex flex-wrap items-end gap-4 mb-6">
-        <p-iconfield iconPosition="left" class="flex-1 min-w-56">
-            <p-inputicon class="pi pi-search" />
-            <input type="text" pInputText placeholder="Buscar por código do leito..." class="w-full" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="carregarLeitos()" />
-        </p-iconfield>
-
-        <div class="flex flex-col gap-1 flex-1 min-w-40">
-            <label class="text-sm text-gray-600">Setor</label>
-            <p-select [options]="setores()" optionLabel="nome" optionValue="id" [ngModel]="setorSelecionado()" (ngModelChange)="setorSelecionado.set($event); carregarLeitos()" placeholder="Todos os setores" [showClear]="true" class="w-full" />
-        </div>
-
-        <div class="flex flex-col gap-1 flex-1 min-w-40">
-            <label class="text-sm text-gray-600">Status</label>
-            <p-select [options]="statusOpcoes" optionLabel="nome" optionValue="valor" [ngModel]="statusSelecionado()" (ngModelChange)="statusSelecionado.set($event); carregarLeitos()" class="w-full" />
-        </div>
-
-        <div class="flex flex-col gap-1 flex-1 min-w-40">
-            <label class="text-sm text-gray-600">Situação</label>
-            <p-select [options]="situacaoOpcoes" optionLabel="nome" optionValue="valor"  [ngModel]="situacaoSelecionada()" (ngModelChange)="situacaoSelecionada.set($event); carregarLeitos()" class="w-full" />
-        </div>
-
-        <div class="flex gap-3 w-full sm:w-auto">
-            <p-button label="Atualizar" icon="pi pi-refresh" [outlined]="true" class="flex-1 sm:flex-none" styleClass="w-full whitespace-nowrap text-[#012059] border-[#012059] hover:bg-[#E6F1FC]" (onClick)="atualizarDados()" />
+                }
+            </dl>
 
             @if (!ehVisitante) {
-                <div>
-                    <p-button  label="Novo Leito" icon="pi pi-plus" class="flex-1 sm:flex-none" styleClass="w-full whitespace-nowrap bg-[#012059] border-[#012059]" (onClick)="abrirCriacao()" />
+                <div class="flex justify-end gap-2 mt-6">
+                    @if (leito.ativo) {
+                        <p-button label="Desativar" severity="danger" [text]="true" [disabled]="leito.status === 'ocupado'" [title]="leito.status === 'ocupado' ? 'Um leito ocupado não pode ser desativado' : ''" (onClick)="alterarSituacaoPeloMapa(leito)" />
+                    } @else {
+                        <p-button label="Ativar" severity="success" [text]="true" (onClick)="alterarSituacaoPeloMapa(leito)" />
+                    }
+                    <p-button label="Editar" icon="pi pi-pencil" (onClick)="editarPeloMapa(leito)" />
                 </div>
             }
+        }
+    </p-dialog>
+
+    <!-- CABEÇALHO -->
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-5">
+        <div>
+            <h1 class="titulo-pagina">Leitos</h1>
+            <p class="text-apoio mt-0.5">Disponibilidade e status dos leitos em cada setor.</p>
         </div>
+
+        @if (podeCadastrar()) {
+            <p-button label="Novo leito" icon="pi pi-plus" class="shrink-0" styleClass="whitespace-nowrap" (onClick)="abrirCriacao()" />
+        }
     </div>
 
-    <div class="border rounded-xl border-gray-200 overflow-hidden">
-        <p-table
-            [value]="leitos()"
-            [paginator]="true"
-            [rows]="8"
-            [rowsPerPageOptions]="[8, 16, 24]"
-            [showCurrentPageReport]="true"
-            currentPageReportTemplate="Exibindo {first} a {last} de {totalRecords} leitos"
-            [tableStyle]="{ 'min-width': '55rem' }"
-        >
-            <ng-template #header>
-                <tr>
-                    <th pSortableColumn="codigo" class="bg-[#F1F6FC]">Código <p-sortIcon field="codigo" /></th>
-                    <th pSortableColumn="setor.nome" class="bg-[#F1F6FC]">Setor <p-sortIcon field="setor.nome" /></th>
-                    <th pSortableColumn="status" class="bg-[#F1F6FC]">Status <p-sortIcon field="status" /></th>
-                    <th pSortableColumn="ativo" class="bg-[#F1F6FC]">Ativo <p-sortIcon field="ativo" /></th>
-                    @if (!ehVisitante) {
-                        <th class="bg-[#F1F6FC] text-center">Ações</th>
-                    }
-                </tr>
-            </ng-template>
+    <app-indicadores
+        [carregando]="!resumoCarregado()"
+        [itens]="[
+            { rotulo: 'Total de leitos', valor: resumo().total },
+            { rotulo: 'Disponíveis', valor: resumo().disponiveis, percentual: calcularPercentuais(resumo().disponiveis), cor: '#12A37A' },
+            { rotulo: 'Ocupados', valor: resumo().ocupados, percentual: calcularPercentuais(resumo().ocupados), cor: '#006CD7' },
+            { rotulo: 'Em higienização', valor: resumo().higienizacao, percentual: calcularPercentuais(resumo().higienizacao), cor: '#E8A317' },
+            { rotulo: 'Em manutenção', valor: resumo().manutencao, percentual: calcularPercentuais(resumo().manutencao), cor: '#7A45D6' }
+        ]"
+    />
 
-            <ng-template #body let-leito>
-                <tr>
-                    <td class="font-semibold">{{ leito.codigo }}</td>
-                    <td>
-                        <i class="pi pi-building text-gray-500 me-2"></i>{{ leito.setor.nome }}
-                    </td>
-                    <td>
-                        <span class="text-sm font-semibold rounded-full px-2.5 py-1" [class]="corStatus[leito.status]">
-                            <i class="pi pi-circle-fill text-[0.5rem] me-1"></i>{{ nomeStatus[leito.status] }}
-                        </span>
-                    </td>
-                    <td>
-                        @if (leito.ativo) {
-                            <i class="pi pi-check-circle text-[#0F966E] me-2"></i>Sim
-                        } @else {
-                            <i class="pi pi-times-circle text-gray-400 me-2"></i>Não
+    <div class="painel overflow-hidden">
+        <div class="flex items-center justify-between gap-4 px-4 pt-3">
+            <p class="text-sm text-apoio whitespace-nowrap">{{ leitos().length }} {{ leitos().length === 1 ? 'leito' : 'leitos' }}</p>
+
+            <p-selectbutton [options]="modoOpcoes" optionLabel="nome" optionValue="valor" [allowEmpty]="false" size="small" ariaLabelledBy="modo-leitos" [ngModel]="modo()" (ngModelChange)="trocarModo($event)">
+                <ng-template #item let-opcao>
+                    <i [class]="opcao.icone" aria-hidden="true"></i>
+                    <span>{{ opcao.nome }}</span>
+                </ng-template>
+            </p-selectbutton>
+            <span id="modo-leitos" class="sr-only">Modo de visualização</span>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="grid grid-cols-2 items-end gap-3 p-4 border-b border-linha md:grid-cols-4 xl:flex">
+            <p-iconfield iconPosition="left" class="col-span-2 md:col-span-4 xl:flex-2 xl:min-w-64">
+                <p-inputicon class="pi pi-search" />
+                <input type="search" pInputText placeholder="Buscar por código do leito..." aria-label="Buscar leito" class="w-full" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="carregarLeitos()" />
+            </p-iconfield>
+
+            <div class="flex flex-col gap-1 min-w-0 xl:flex-1 xl:min-w-36">
+                <label for="filtro-setor" class="text-sm text-apoio">Setor</label>
+                <p-select inputId="filtro-setor" [options]="setores()" optionLabel="nome" optionValue="id" [ngModel]="setorSelecionado()" (ngModelChange)="setorSelecionado.set($event); carregarLeitos()" placeholder="Todos" [showClear]="true" class="w-full" />
+            </div>
+
+            <div class="flex flex-col gap-1 min-w-0 xl:flex-1 xl:min-w-36">
+                <label for="filtro-status" class="text-sm text-apoio">Status</label>
+                <p-select inputId="filtro-status" [options]="statusOpcoes" optionLabel="nome" optionValue="valor" [ngModel]="statusSelecionado()" (ngModelChange)="statusSelecionado.set($event); carregarLeitos()" class="w-full" />
+            </div>
+
+            <div class="flex flex-col gap-1 min-w-0 xl:flex-1 xl:min-w-36">
+                <label for="filtro-situacao" class="text-sm text-apoio">Situação</label>
+                <p-select inputId="filtro-situacao" [options]="situacaoOpcoes" optionLabel="nome" optionValue="valor" [ngModel]="situacaoSelecionada()" (ngModelChange)="situacaoSelecionada.set($event); carregarLeitos()" class="w-full" />
+            </div>
+
+            <p-button label="Atualizar" icon="pi pi-refresh" severity="secondary" [outlined]="true" class="" styleClass="w-full whitespace-nowrap" (onClick)="atualizarDados()" />
+        </div>
+
+        @if (modo() === 'mapa') {
+            <!-- MAPA -->
+            @if (leitos().length > 0) {
+                <app-mapa-leitos class="block transition-opacity" [class.opacity-60]="carregando()" [leitos]="leitos()" [ocupantes]="ocupantes()" (selecionar)="abrirDetalhes($event)" />
+            } @else if (carregando()) {
+                <div class="px-4 py-2"><app-esqueleto [linhas]="6" /></div>
+            } @else {
+                <app-estado-vazio icone="pi pi-building" titulo="Nenhum leito encontrado" texto="Mude os filtros para ver outros leitos." />
+            }
+        } @else {
+            <!-- TABELA -->
+            <p-table
+                class="tabela block"
+                [value]="leitos()"
+                [loading]="carregando() && leitos().length > 0"
+                [paginator]="true"
+                [rows]="8"
+                [rowsPerPageOptions]="[8, 16, 24]"
+                [showCurrentPageReport]="true"
+                currentPageReportTemplate="{first} a {last} de {totalRecords} leitos"
+                [tableStyle]="{ 'min-width': '52rem' }"
+            >
+                <ng-template #header>
+                    <tr>
+                        <th pSortableColumn="codigo">Código <p-sortIcon field="codigo" /></th>
+                        <th pSortableColumn="setor.nome">Setor <p-sortIcon field="setor.nome" /></th>
+                        <th>Paciente</th>
+                        <th pSortableColumn="status">Status <p-sortIcon field="status" /></th>
+                        <th pSortableColumn="ativo">Situação <p-sortIcon field="ativo" /></th>
+                        @if (!ehVisitante) {
+                            <th class="celula-acoes text-end">Ações</th>
                         }
-                    </td>
-                    @if (!ehVisitante) {
-                        <td>
-                            <div class="flex justify-center gap-2">
-                                <p-button icon="pi pi-pencil" [outlined]="true" size="small" (onClick)="abrirEdicao(leito)" />
-                                @if (leito.ativo) {
-                                    <p-button
-                                        icon="pi pi-ban"
-                                        severity="danger"
-                                        [outlined]="true"
-                                        size="small"
-                                        pTooltip="Desativar leito"
-                                        tooltipPosition="top"
-                                        [loading]="processandoId() === leito.id"
-                                        (onClick)="alterarSituacao(leito)"
-                                    />
-                                } @else {
-                                    <p-button
-                                        icon="pi pi-check"
-                                        severity="success"
-                                        [outlined]="true"
-                                        size="small"
-                                        pTooltip="Ativar leito"
-                                        tooltipPosition="top"
-                                        [loading]="processandoId() === leito.id"
-                                        (onClick)="alterarSituacao(leito)"
-                                    />
-                                }
-                            </div>
+                    </tr>
+                </ng-template>
+
+                <ng-template #emptymessage>
+                    <tr>
+                        <td colspan="6">
+                            @if (carregando()) {
+                                <app-esqueleto [linhas]="6" />
+                            } @else {
+                                <app-estado-vazio icone="pi pi-building" titulo="Nenhum leito encontrado" texto="Mude os filtros para ver outros leitos." />
+                            }
                         </td>
-                    }
-                </tr>
-            </ng-template>
-        </p-table>
+                    </tr>
+                </ng-template>
+
+                <ng-template #body let-leito>
+                    <tr>
+                        <td class="celula-titulo font-semibold">{{ leito.codigo }}</td>
+                        <td data-rotulo="Setor">{{ leito.setor.nome }}</td>
+                        <td data-rotulo="Paciente">{{ ocupantes()[leito.id]?.paciente?.nome ?? '—' }}</td>
+                        <td data-rotulo="Status">
+                            <span class="selo" [class]="aparencia[leito.status].selo">{{ aparencia[leito.status].nome }}</span>
+                        </td>
+                        <td data-rotulo="Situação">
+                            @if (leito.ativo) {
+                                <span class="selo selo-verde">Ativo</span>
+                            } @else {
+                                <span class="selo selo-neutro">Inativo</span>
+                            }
+                        </td>
+                        @if (!ehVisitante) {
+                            <td class="celula-acoes">
+                                <div class="flex justify-end gap-1">
+                                    <p-button icon="pi pi-pencil" [text]="true" title="Editar" ariaLabel="Editar" (onClick)="abrirEdicao(leito)" />
+                                    @if (leito.ativo) {
+                                        <p-button icon="pi pi-ban" [text]="true" severity="danger" [loading]="processandoId() === leito.id" title="Desativar" ariaLabel="Desativar" (onClick)="alterarSituacao(leito)" />
+                                    } @else {
+                                        <p-button icon="pi pi-check" [text]="true" severity="success" [loading]="processandoId() === leito.id" title="Ativar" ariaLabel="Ativar" (onClick)="alterarSituacao(leito)" />
+                                    }
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                </ng-template>
+            </p-table>
+        }
     </div>
 </section>

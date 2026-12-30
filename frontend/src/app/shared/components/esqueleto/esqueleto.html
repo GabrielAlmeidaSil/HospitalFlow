@@ -1,0 +1,11 @@
+<div role="status" aria-label="Carregando">
+    @for (linha of lista(); track linha) {
+        <div class="flex items-center justify-between gap-6 py-3">
+            <div class="flex-1">
+                <p-skeleton width="45%" height="0.875rem" />
+                <p-skeleton width="70%" height="0.75rem" styleClass="mt-2" />
+            </div>
+            <p-skeleton width="5rem" height="1.25rem" />
+        </div>
+    }
+</div>

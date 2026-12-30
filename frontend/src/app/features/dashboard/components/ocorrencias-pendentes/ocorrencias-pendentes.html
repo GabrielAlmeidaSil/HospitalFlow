@@ -1,0 +1,26 @@
+<section class="painel">
+    <div class="flex items-center justify-between gap-4 px-5 pt-4 pb-3">
+        <h2 class="titulo-painel flex flex-wrap items-center gap-2">
+            Ocorrências pendentes
+            @if (criticas() > 0) {
+                <span class="selo selo-vermelho">{{ criticas() }} {{ criticas() === 1 ? 'crítica' : 'críticas' }}</span>
+            }
+        </h2>
+        <a routerLink="/ocorrencias" class="link shrink-0">Ver todas</a>
+    </div>
+
+    @for (ocorrencia of principais(); track ocorrencia.id) {
+        <div class="flex items-start justify-between gap-4 px-5 py-2.5 border-t border-linha">
+            <div class="min-w-0">
+                <p class="font-semibold truncate" [title]="ocorrencia.titulo">{{ ocorrencia.titulo }}</p>
+                <p class="text-sm text-apoio">
+                    {{ ocorrencia.setor.nome }}, {{ ocorrencia.data_abertura | tempoRelativo }}.
+                    {{ ocorrencia.responsavel ? 'Com ' + ocorrencia.responsavel.nome : 'Sem responsável' }}
+                </p>
+            </div>
+            <span class="selo shrink-0" [class]="prioridades[ocorrencia.prioridade].selo">{{ prioridades[ocorrencia.prioridade].nome }}</span>
+        </div>
+    } @empty {
+        <app-estado-vazio icone="pi pi-check" titulo="Nenhuma ocorrência pendente" texto="Tudo resolvido por aqui." />
+    }
+</section>

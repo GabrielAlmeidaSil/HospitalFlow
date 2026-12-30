@@ -1,0 +1,41 @@
+<div class="painel overflow-hidden mb-5">
+    <dl class="grade" [class.impar]="itens().length % 2 === 1" [style.--colunas]="itens().length" [style.--colunas-tablet]="itens().length > 5 ? 3 : itens().length">
+        @for (item of itens(); track item.rotulo) {
+            <div class="relative flex flex-col justify-between bg-white px-4 py-3.5 lg:px-5 transition-colors" [class.hover:bg-tela]="item.rota">
+                <dt class="flex gap-2 text-sm text-apoio">
+                    @if (item.cor) {
+                        <span class="w-2 h-2 mt-1.5 shrink-0 rounded-full" [style.background]="item.cor"></span>
+                    }
+
+                    @if (item.rota) {
+                        <a [routerLink]="item.rota" [queryParams]="item.parametros" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary">{{ item.rotulo }}</a>
+                    } @else {
+                        {{ item.rotulo }}
+                    }
+                </dt>
+
+                <dd class="mt-1">
+                    @if (carregando()) {
+                        <p-skeleton width="3.5rem" height="1.75rem" styleClass="my-1" />
+                    } @else {
+                        <span class="flex flex-wrap items-baseline gap-x-2">
+                            <span class="text-[1.75rem] leading-9 font-bold tracking-tight text-marinho">{{ item.valor ?? '—' }}</span>
+
+                            @if (item.detalhe && item.valor !== null) {
+                                <span class="text-sm text-apoio">{{ item.detalhe }}</span>
+                            }
+
+                            @if (item.percentual !== undefined) {
+                                <span class="text-sm text-apoio">{{ item.percentual | number:'1.0-1' }}%</span>
+                            }
+                        </span>
+
+                        @if (item.nota) {
+                            <span class="block text-sm text-apoio">{{ item.nota }}</span>
+                        }
+                    }
+                </dd>
+            </div>
+        }
+    </dl>
+</div>

@@ -12,6 +12,7 @@ describe('OcorrenciasRecentes', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(OcorrenciasRecentes);
+    fixture.componentRef.setInput('atendimentosRecentes', []);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

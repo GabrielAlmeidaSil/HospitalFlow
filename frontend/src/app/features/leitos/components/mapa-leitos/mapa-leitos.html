@@ -1,0 +1,28 @@
+@for (grupo of grupos(); track grupo.id) {
+    <section class="px-4 py-4 border-b border-linha last:border-b-0">
+        <div class="flex items-baseline justify-between gap-4 mb-3">
+            <h2 class="titulo-painel">{{ grupo.nome }}</h2>
+            <p class="text-sm text-apoio">{{ grupo.ocupados }} de {{ grupo.ativos }} ocupados</p>
+        </div>
+
+        <ul class="grade-leitos">
+            @for (leito of grupo.leitos; track leito.id) {
+                <li>
+                    <button
+                        type="button"
+                        class="leito"
+                        [class]="leito.ativo ? leito.status : 'inativo'"
+                        [title]="leito.codigo + ': ' + descricao(leito)"
+                        (click)="selecionar.emit(leito)"
+                    >
+                        <span class="flex items-center justify-between gap-2">
+                            <span class="font-semibold text-marinho">{{ leito.codigo }}</span>
+                            <i [class]="leito.ativo ? aparencia[leito.status].icone : 'pi pi-ban'" class="icone" aria-hidden="true"></i>
+                        </span>
+                        <span class="block truncate text-[0.8125rem]">{{ descricao(leito) }}</span>
+                    </button>
+                </li>
+            }
+        </ul>
+    </section>
+}

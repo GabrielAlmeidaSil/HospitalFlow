@@ -1,77 +1,67 @@
 <section>
 
     <!-- CABEÇALHO DO DASHBOARD -->
-
     <div class="flex flex-col md:flex-row md:items-center 
-        justify-between gap-4 mb-6">
+        justify-between gap-3 mb-5">
 
         <div>
-            <h1 class="text-2xl md:text-3xl font-medium">
-                Operações Hospitalares
-            </h1>
-
-            <p class="text-gray-500 mt-1">
-                Visão geral da operação do hospital.
-            </p>
+            <h1 class="titulo-pagina">Painel da recepção</h1>
+            <p class="text-apoio mt-0.5 first-letter:uppercase">{{ hoje() | date: "EEEE, d 'de' MMMM 'de' y" }}</p>
         </div>
 
-        <div class="flex flex-col md:items-end gap-1" aria-live="polite">
-            @if (atualizacaoInterrompida()) {
-                <span class="text-red-600 text-sm">
-                    <i class="pi pi-exclamation-circle"></i>
-                    Atualização interrompida
-                </span>
-            } @else if (atualizando()) {
-                <span class="text-[#046096] text-sm">
-                    <i class="pi pi-spin pi-spinner"></i>
-                    Atualizando...
-                </span>
-            } @else if (falhaAtualizacao()) {
-                <span class="text-orange-500 text-sm">
-                    <i class="pi pi-exclamation-triangle"></i>
-                    Falha na atualização
-                </span>
-            } @else {
-                <span class="flex items-center gap-2 
-                    text-[#199B59] text-sm">
-
-                    <span class="w-2 h-2 rounded-full 
-                        bg-[#199B59]">
-                    </span>
-                    Atualização automática
-                </span>
-            }
-            @if (ultimaAtualizacao(); as ultima) {
-                <span class="text-xs text-gray-500">
-                    Última atualização: {{ ultima | date:'HH:mm:ss' }}
-                </span>
-            }
-        </div>
+        <app-status-atualizacao [atualizando]="atualizando()" [falha]="falhaAtualizacao()" [interrompida]="atualizacaoInterrompida()" [ultimaAtualizacao]="ultimaAtualizacao()" />
     </div>
 
+    @if (podeCadastrar()) {
+        <!-- ATALHOS -->
+        <nav aria-label="Atalhos" class="grid grid-cols-2 gap-2 mb-5 sm:flex">
+            <a pButton routerLink="/atendimentos" [queryParams]="{ novo: 1 }" class="col-span-2">
+                <i class="pi pi-plus" aria-hidden="true"></i> Novo atendimento
+            </a>
+            <a pButton severity="secondary" [outlined]="true" routerLink="/pacientes" [queryParams]="{ novo: 1 }" class="bg-white">
+                <i class="pi pi-user-plus" aria-hidden="true"></i> Novo paciente
+            </a>
+            <a pButton severity="secondary" [outlined]="true" routerLink="/ocorrencias" [queryParams]="{ novo: 1 }" class="bg-white">
+                <i class="pi pi-exclamation-triangle" aria-hidden="true"></i> Nova ocorrência
+            </a>
+        </nav>
+    }
+
     @if (atualizacaoInterrompida()) {
-        <p class="text-center text-gray-500 py-10">
-            Não foi possível manter o acesso ao Dashboard.
-        </p>
-    } @else if (ultimaAtualizacao()) {
-        <div>
-            <app-card-status [resumo]="resumo()"/>
-
-            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-                <app-ocupacao-leitos [ocupacaoSetores]="ocupacaoPorSetores()"/>
-                <app-ocorrencias-recentes [atendimentosRecentes]="atendimentosRecentes()"/>
-                <app-status-setores [distribuicao]="distribuicaoAtendimentos()"/>
-            </div>
+        <div class="painel">
+            <app-estado-vazio icone="pi pi-lock" titulo="Não foi possível manter o acesso ao painel" texto="Saia e entre novamente para continuar." />
         </div>
-    } @else if (falhaAtualizacao()) {
-        <p class="text-center text-gray-500 py-10">
-            Não foi possível carregar o Dashboard.
-        </p>
+    } @else if (falhaAtualizacao() && !ultimaAtualizacao()) {
+        <div class="painel">
+            <app-estado-vazio icone="pi pi-wifi" titulo="Não foi possível carregar o painel" texto="Uma nova tentativa é feita a cada 30 segundos." />
+        </div>
     } @else {
-        <div class="flex justify-center items-center gap-3 py-10">
-            <i class="pi pi-spin pi-spinner text-[#046096]"></i>
+        <app-card-status [resumo]="resumo()" [leitos]="leitos()" [ocorrencias]="resumoOcorrencias()" [carregando]="!ultimaAtualizacao()" />
 
-            <span>Carregando Dashboard...</span>
+        <div class="grid grid-cols-1 xl:grid-cols-12 items-start gap-5">
+            @if (ultimaAtualizacao()) {
+                <div class="flex flex-col gap-5 min-w-0 xl:col-span-7">
+                    <app-ocupacao-leitos [ocupacaoSetores]="ocupacaoPorSetores()" [leitos]="leitos()" />
+                    <app-ocorrencias-recentes [atendimentosRecentes]="atendimentosRecentes()" />
+                </div>
+
+                <div class="flex flex-col gap-5 min-w-0 xl:col-span-5">
+                    <app-ocorrencias-pendentes [ocorrencias]="ocorrenciasPendentes()" [criticas]="resumoOcorrencias().criticas_pendentes" />
+
+                    @if (podeVerRelatorios()) {
+                        <app-movimento-semana />
+                    }
+
+                    <app-status-setores [distribuicao]="distribuicaoAtendimentos()" />
+                </div>
+            } @else {
+                <div class="painel px-5 py-3 xl:col-span-7">
+                    <app-esqueleto [linhas]="6" />
+                </div>
+                <div class="painel px-5 py-3 xl:col-span-5">
+                    <app-esqueleto [linhas]="6" />
+                </div>
+            }
         </div>
     }
 </section>

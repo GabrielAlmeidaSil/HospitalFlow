@@ -1,9 +1,13 @@
 import { Component, input, computed } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { ChartModule } from 'primeng/chart';
 import type { ChartData, ChartOptions } from 'chart.js';
 
 import { RelatorioOcorrenciaResponse } from '../../models/relatorio.models';
+import { Indicadores } from '../../../../shared/components/indicadores/indicadores';
+import { BarrasSetor } from '../barras-setor/barras-setor';
+import { EstadoVazio } from '../../../../shared/components/estado-vazio/estado-vazio';
+import { DuracaoPipe } from '../../../../shared/pipes/duracao.pipe';
+import { tooltipGrafico } from '../../../../shared/utils/graficos';
 
 
 type Prioridade =
@@ -14,7 +18,10 @@ type Prioridade =
   selector: 'app-relatorio-ocorrencias',
   imports: [
     ChartModule,
-    DecimalPipe
+    Indicadores,
+    BarrasSetor,
+    EstadoVazio,
+    DuracaoPipe
   ],
   templateUrl: './relatorio-ocorrencias.html',
   styleUrl: './relatorio-ocorrencias.scss',
@@ -35,22 +42,22 @@ export class RelatorioOcorrencias {
 
     baixa: {
       label: 'Baixa',
-      cor: '#199B59'
+      cor: '#9AA8BC'
     },
 
     media: {
       label: 'Média',
-      cor: '#046096'
+      cor: '#E8A317'
     },
 
     alta: {
       label: 'Alta',
-      cor: '#D17317'
+      cor: '#E8751A'
     },
 
     critica: {
       label: 'Crítica',
-      cor: '#DC2626'
+      cor: '#D93636'
     }
 
   };
@@ -87,80 +94,25 @@ export class RelatorioOcorrencias {
   });
 
 
+  legendaPrioridades = computed(() => this.dados().por_prioridade.map(item => ({
+    ...this.prioridades[item.prioridade],
+    total: item.total
+  })));
+
+
   // OPÇÕES DO GRÁFICO DE PRIORIDADES
 
   opcoesPrioridades: ChartOptions<'doughnut'> = {
 
     responsive: true,
     maintainAspectRatio: false,
-    cutout: '70%',
-
-    plugins: {
-      legend: {
-        position: 'bottom'
-      }
-    }
-
-  };
-
-
-  // GRÁFICO DE OCORRÊNCIAS POR SETOR
-
-  graficoSetores = computed<ChartData<'bar'>>(() => {
-
-    const registros = this.dados().por_setor;
-
-    return {
-
-      labels: registros.map(item => item.setor),
-
-      datasets: [
-        {
-          label: 'Ocorrências',
-
-          data: registros.map(item => item.total),
-
-          backgroundColor: '#046096',
-          borderRadius: 6,
-          maxBarThickness: 28
-        }
-      ]
-
-    };
-
-  });
-
-
-  // OPÇÕES DO GRÁFICO DE SETORES
-
-  opcoesSetores: ChartOptions<'bar'> = {
-
-    responsive: true,
-    maintainAspectRatio: false,
-    indexAxis: 'y',
+    cutout: '74%',
 
     plugins: {
       legend: {
         display: false
-      }
-    },
-
-    scales: {
-
-      x: {
-        beginAtZero: true,
-
-        ticks: {
-          precision: 0
-        }
       },
-
-      y: {
-        grid: {
-          display: false
-        }
-      }
-
+      tooltip: tooltipGrafico
     }
 
   };

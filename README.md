@@ -4,6 +4,10 @@ Sistema web full stack de gerenciamento de operações hospitalares, desenvolvid
 
 ## Demonstração
 
+**Acesse:** https://hospitalflow-app.vercel.app
+
+Clique em **Entrar como visitante** para navegar em modo somente leitura, sem cadastro. O primeiro acesso pode levar cerca de 1 minuto, porque o backend gratuito hiberna quando fica sem uso.
+
 [![Demonstração do HospitalFlow](docs/hospitalflow-demo.gif)](docs/hospitalflow-demo.mp4)
 
 Clique na imagem para abrir o vídeo completo (1 min 12 s). Todos os dados exibidos são fictícios.

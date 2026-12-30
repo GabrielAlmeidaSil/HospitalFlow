@@ -12,6 +12,7 @@ describe('TransferenciasPorSetor', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(TransferenciasPorSetor);
+    fixture.componentRef.setInput('dados', []);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

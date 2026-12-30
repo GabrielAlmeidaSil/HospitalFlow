@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, effect, untracked } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { IconFieldModule } from 'primeng/iconfield';
@@ -11,6 +11,11 @@ import { Paciente } from '../../services/paciente.service';
 import { CriarPacienteRequest, FiltrosPaciente, PacienteResponse, ResumoPacientesResponse, PacienteListagemResponse } from '../../models/paciente.models';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
 import { Auth } from '../../../../core/services/auth';
+import { Indicadores } from '../../../../shared/components/indicadores/indicadores';
+import { Esqueleto } from '../../../../shared/components/esqueleto/esqueleto';
+import { EstadoVazio } from '../../../../shared/components/estado-vazio/estado-vazio';
+import { ActivatedRoute, Router } from '@angular/router';
+import { PerfilPaciente } from '../../components/perfil-paciente/perfil-paciente';
 
 @Component({
   selector: 'app-pacientes',
@@ -23,7 +28,11 @@ import { Auth } from '../../../../core/services/auth';
     InputTextModule,
     SelectModule,
     TableModule,
-    DialogModule
+    DialogModule,
+    Indicadores,
+    Esqueleto,
+    EstadoVazio,
+    PerfilPaciente
   ],
   templateUrl: './pacientes.html',
   styleUrl: './pacientes.scss',
@@ -41,10 +50,16 @@ export class Pacientes implements OnInit {
   private pacienteService = inject(Paciente)
   private notificacao = inject(NotificacaoService)
 
-  ehVisitante = inject(Auth).ehVisitante();
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
+  private authService = inject(Auth);
+  ehVisitante = this.authService.ehVisitante();
+  podeCadastrar = this.authService.podeCadastrar;
 
 
   //RESUMO CARDS
+  resumoCarregado = signal(false);
   resumo = signal<ResumoPacientesResponse>({
     total: 0,
     ativos: 0,
@@ -74,6 +89,37 @@ export class Pacientes implements OnInit {
 
   ngOnInit(): void {
     this.atualizarDados();
+  }
+
+  private aoCarregarUsuario = effect(() => {
+    if (this.authService.usuario()) {
+      untracked(() => this.abrirPeloAtalho());
+    }
+  });
+
+  private abrirPeloAtalho() {
+    if (!this.route.snapshot.queryParamMap.has('novo')) {
+      return;
+    }
+
+    if (this.podeCadastrar()) {
+      this.abrirCriacao();
+    }
+
+    this.router.navigate([], { queryParams: {}, replaceUrl: true });
+  }
+
+  pacienteDoPerfil = signal<PacienteListagemResponse | null>(null);
+  perfilVisivel = signal(false);
+
+  abrirPerfil(paciente: PacienteListagemResponse) {
+    this.pacienteDoPerfil.set(paciente);
+    this.perfilVisivel.set(true);
+  }
+
+  editarPeloPerfil(paciente: PacienteListagemResponse) {
+    this.perfilVisivel.set(false);
+    this.abrirEdicao(paciente);
   }
 
   atualizarDados() {
@@ -242,11 +288,13 @@ export class Pacientes implements OnInit {
     this.pacienteService.resumo().subscribe({
       next: (resumo) => {
         this.resumo.set(resumo)
+        this.resumoCarregado.set(true)
       },
 
       error: (erro) => {
         console.error('Erro ao carregar resumo: ', erro)
         this.notificacao.erroHttp(erro, 'Não foi possível carregar o resumo de pacientes.')
+        this.resumoCarregado.set(true)
       }
 
     });

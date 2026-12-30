@@ -10,7 +10,6 @@ import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService } from 'primeng/api';
 
 import { LeitoService } from '../../services/leito.service';
@@ -19,6 +18,17 @@ import { Setor } from '../../../setores/services/setor';
 import { SetorResponse } from '../../../setores/models/setor.models';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
 import { Auth } from '../../../../core/services/auth';
+import { Indicadores } from '../../../../shared/components/indicadores/indicadores';
+import { Esqueleto } from '../../../../shared/components/esqueleto/esqueleto';
+import { EstadoVazio } from '../../../../shared/components/estado-vazio/estado-vazio';
+import { ActivatedRoute, Router } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { MapaLeitos } from '../../components/mapa-leitos/mapa-leitos';
+import { AparenciaStatusLeito, aparenciaLeito } from '../../models/leito-status';
+import { AtendimentoService } from '../../../atendimentos/services/atendimento.service';
+import { AtendimentoResponse } from '../../../atendimentos/models/atendimento.models';
+import { TempoRelativoPipe } from '../../../../shared/pipes/tempo-relativo.pipe';
 
 @Component({
   selector: 'app-leitos',
@@ -33,7 +43,13 @@ import { Auth } from '../../../../core/services/auth';
     TableModule,
     DialogModule,
     ConfirmDialogModule,
-    TooltipModule
+    Indicadores,
+    Esqueleto,
+    EstadoVazio,
+    SelectButtonModule,
+    MapaLeitos,
+    DatePipe,
+    TempoRelativoPipe
   ],
   providers: [ConfirmationService],
   templateUrl: './leitos.html',
@@ -46,11 +62,17 @@ export class Leitos implements OnInit {
   private confirmationService = inject(ConfirmationService);
   private notificacao = inject(NotificacaoService);
 
-  ehVisitante = inject(Auth).ehVisitante();
+  private atendimentoService = inject(AtendimentoService);
+  private route = inject(ActivatedRoute);
+
+  private authService = inject(Auth);
+  ehVisitante = this.authService.ehVisitante();
+  podeCadastrar = this.authService.podeCadastrar;
 
   // DADOS QUE VEM DA API/BANCO
   leitos = signal<LeitoResponse[]>([]);
   setores = signal<SetorResponse[]>([]);
+  resumoCarregado = signal(false);
   resumo = signal<ResumoLeitosResponse>({
     total: 0,
     disponiveis: 0,
@@ -70,7 +92,7 @@ export class Leitos implements OnInit {
 
   // OPCOES SELECT
   statusOpcoes = [
-    { nome: 'Todos os status', valor: null },
+    { nome: 'Todos', valor: null },
     { nome: 'Disponível', valor: 'disponivel' },
     { nome: 'Ocupado', valor: 'ocupado' },
     { nome: 'Higienização', valor: 'higienizacao' },
@@ -83,20 +105,59 @@ export class Leitos implements OnInit {
     { nome: 'Inativos', valor: false }
   ];
 
-  // TEXTO E COR STATUS
-  nomeStatus: any = {
-    disponivel: 'Disponível',
-    ocupado: 'Ocupado',
-    higienizacao: 'Higienização',
-    manutencao: 'Manutenção'
-  };
+  aparencia: Record<string, AparenciaStatusLeito> = aparenciaLeito;
 
-  corStatus: any = {
-    disponivel: 'bg-[#E4F9F7] text-[#0F966E]',
-    ocupado: 'bg-[#FDE8E8] text-[#C81E1E]',
-    higienizacao: 'bg-[#FDF5E1] text-[#CE941B]',
-    manutencao: 'bg-[#EEE3FD] text-[#5F13AE]'
-  };
+  modoOpcoes = [
+    { nome: 'Mapa', valor: 'mapa', icone: 'pi pi-th-large' },
+    { nome: 'Tabela', valor: 'tabela', icone: 'pi pi-list' }
+  ];
+
+  private readonly modoKey = 'hospitalflow_leitos_modo';
+  modo = signal(localStorage.getItem(this.modoKey) === 'tabela' ? 'tabela' : 'mapa');
+
+  trocarModo(modo: string) {
+    this.modo.set(modo);
+    localStorage.setItem(this.modoKey, modo);
+  }
+
+  ocupantes = signal<Record<number, AtendimentoResponse>>({});
+  leitoSelecionado = signal<LeitoResponse | null>(null);
+  detalhesVisivel: boolean = false;
+
+  abrirDetalhes(leito: LeitoResponse) {
+    this.leitoSelecionado.set(leito);
+    this.detalhesVisivel = true;
+  }
+
+  editarPeloMapa(leito: LeitoResponse) {
+    this.detalhesVisivel = false;
+    this.abrirEdicao(leito);
+  }
+
+  alterarSituacaoPeloMapa(leito: LeitoResponse) {
+    this.detalhesVisivel = false;
+    this.alterarSituacao(leito);
+  }
+
+  carregarOcupantes() {
+    this.atendimentoService.listar({ aberto: true }).subscribe({
+      next: (atendimentos) => {
+        const ocupantes: Record<number, AtendimentoResponse> = {};
+
+        for (const atendimento of atendimentos) {
+          if (atendimento.leito_id !== null) {
+            ocupantes[atendimento.leito_id] = atendimento;
+          }
+        }
+
+        this.ocupantes.set(ocupantes);
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar ocupantes dos leitos: ', erro);
+        this.notificacao.erroHttp(erro, 'Não foi possível carregar os pacientes dos leitos.');
+      }
+    });
+  }
 
   // MODAL CRIAR/EDITAR LEITO
   visible: boolean = false;
@@ -119,6 +180,12 @@ export class Leitos implements OnInit {
   processandoId = signal<number | null>(null);
 
   ngOnInit(): void {
+    const status = this.route.snapshot.queryParamMap.get('status');
+
+    if (status && status in aparenciaLeito) {
+      this.statusSelecionado.set(status as StatusLeito);
+    }
+
     this.carregarSetores();
     this.atualizarDados();
   }
@@ -127,6 +194,7 @@ export class Leitos implements OnInit {
   atualizarDados() {
     this.carregarLeitos();
     this.carregarResumo();
+    this.carregarOcupantes();
   }
 
   // BUSCA LEITO COM OS FILTROS
@@ -187,10 +255,12 @@ export class Leitos implements OnInit {
     this.leitoService.resumo().subscribe({
       next: (resumo) => {
         this.resumo.set(resumo);
+        this.resumoCarregado.set(true);
       },
       error: (erro) => {
         console.error('Erro ao carregar resumo dos leitos: ', erro);
         this.notificacao.erroHttp(erro, 'Não foi possível carregar o resumo dos leitos.');
+        this.resumoCarregado.set(true);
       }
     });
   }

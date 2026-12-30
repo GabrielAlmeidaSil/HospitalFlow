@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, effect, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -6,7 +6,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { TableModule } from 'primeng/table';
+import { TableModule, TableLazyLoadEvent } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { TextareaModule } from 'primeng/textarea';
 import { OcorrenciasService } from '../../services/ocorrencias.service';
@@ -19,6 +19,10 @@ import { Setor } from '../../../setores/services/setor';
 import { SetorResponse } from '../../../setores/models/setor.models';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
 import { Auth } from '../../../../core/services/auth';
+import { Indicadores } from '../../../../shared/components/indicadores/indicadores';
+import { Esqueleto } from '../../../../shared/components/esqueleto/esqueleto';
+import { EstadoVazio } from '../../../../shared/components/estado-vazio/estado-vazio';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-ocorrencias',
@@ -33,7 +37,10 @@ import { Auth } from '../../../../core/services/auth';
     SelectModule,
     TableModule,
     DialogModule,
-    TextareaModule
+    TextareaModule,
+    Indicadores,
+    Esqueleto,
+    EstadoVazio
   ],
   templateUrl: './ocorrencias.html',
   styleUrl: './ocorrencias.scss',
@@ -42,7 +49,13 @@ export class Ocorrencias implements OnInit {
 
   private notificacao = inject(NotificacaoService)
 
-  ehVisitante = inject(Auth).ehVisitante();
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
+  private authService = inject(Auth);
+  ehVisitante = this.authService.ehVisitante();
+  podeCadastrar = this.authService.podeCadastrar;
+  usuario = this.authService.usuario;
 
   ocorrenciaService = inject(OcorrenciasService)
   setorService = inject(Setor)
@@ -54,7 +67,11 @@ export class Ocorrencias implements OnInit {
     resolvidas_hoje: 0
   })
 
+  resumoCarregado = signal(false)
   carregando = signal(false)
+  pagina = signal(1)
+  tamanhoPagina = signal(10)
+  totalRegistro = signal(0)
 
   atualizarDados() {
     this.carregarTabela()
@@ -64,6 +81,24 @@ export class Ocorrencias implements OnInit {
   ngOnInit(): void {
     this.carregarSetores()
     this.atualizarDados()
+  }
+
+  private aoCarregarUsuario = effect(() => {
+    if (this.authService.usuario()) {
+      untracked(() => this.abrirPeloAtalho());
+    }
+  });
+
+  private abrirPeloAtalho() {
+    if (!this.route.snapshot.queryParamMap.has('novo')) {
+      return;
+    }
+
+    if (this.podeCadastrar()) {
+      this.abrirNova();
+    }
+
+    this.router.navigate([], { queryParams: {}, replaceUrl: true });
   }
 
   //FILTROS
@@ -95,7 +130,10 @@ export class Ocorrencias implements OnInit {
   carregarTabela() {
     this.carregando.set(true)
 
-    const filtros: FiltrosOcorrencia = {}
+    const filtros: FiltrosOcorrencia = {
+      pagina: this.pagina(),
+      tamanho_pagina: this.tamanhoPagina()
+    }
 
     const busca = this.busca().trim();
     const setor = this.setorSelecionado();
@@ -121,6 +159,7 @@ export class Ocorrencias implements OnInit {
     this.ocorrenciaService.listar(filtros).subscribe({
       next: (ocorrencias) => {
         this.ocorrencias.set(ocorrencias.items);
+        this.totalRegistro.set(ocorrencias.total);
         this.carregando.set(false);
       },
 
@@ -133,15 +172,34 @@ export class Ocorrencias implements OnInit {
   }
 
 
+  carregarPagina(evento: TableLazyLoadEvent) {
+    const first = evento.first ?? 0;
+    const rows = evento.rows ?? this.tamanhoPagina();
+
+    this.pagina.set(Math.floor(first / rows) + 1);
+    this.tamanhoPagina.set(rows);
+
+    this.carregarTabela();
+  }
+
+
+  aplicarFiltros() {
+    this.pagina.set(1);
+    this.carregarTabela();
+  }
+
+
   carregarResumo() {
     this.ocorrenciaService.resumo().subscribe({
        next: (resumo_ocorrencias) => {
         this.resumoOcorrencia.set(resumo_ocorrencias)
+        this.resumoCarregado.set(true)
        },
 
        error: (erro) => {
         console.error("Erro ao carregar resumo de ocorrencias: ", erro)
         this.notificacao.erroHttp(erro, 'Não foi possível carregar o resumo de ocorrências.')
+        this.resumoCarregado.set(true)
        }
     })
   }

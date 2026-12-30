@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { LoginRequest, LoginResponse, UsuarioResponse } from '../models/auth.models';
 import { environment } from '../../../environments/environment';
@@ -13,6 +13,17 @@ export class Auth {
 
   private readonly tokenKey = 'hospitalflow_token';
   private readonly visitanteKey = 'hospitalflow_visitante';
+
+  usuario = signal<UsuarioResponse | null>(null);
+
+  podeCadastrar = computed(() => this.temFuncao('administrador', 'operador'));
+  podeVerRelatorios = computed(() => this.temFuncao('administrador', 'gestor', 'visitante'));
+
+  private temFuncao(...funcoes: string[]): boolean {
+    const usuario = this.usuario();
+
+    return usuario !== null && funcoes.includes(usuario.funcao);
+  }
 
   login(dados: LoginRequest) {
     return this.http.post<LoginResponse>(
@@ -44,6 +55,7 @@ export class Auth {
   removerToken() {
     localStorage.removeItem(this.tokenKey)
     localStorage.removeItem(this.visitanteKey)
+    this.usuario.set(null)
   }
 
   estaAutenticado(): boolean {

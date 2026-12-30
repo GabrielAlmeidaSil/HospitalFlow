@@ -1,31 +1,24 @@
-<section class="h-full">
-    <div class="border rounded-xl border-gray-200 p-4 h-full">
-        <div class="flex justify-between mb-2">
-            <h1 class="text-xl font-medium">Distribuição dos Atendimentos</h1>
-        </div>
+<section class="painel p-5">
+    <h2 class="titulo-painel mb-4">Atendimentos em aberto</h2>
 
-        <div>
-            
-            @for (
-                item of distribuicao();
-                track item.status
-            ) {
-                <div class="py-3 border-b border-gray-200">
-                    <div class="flex items-center gap-3 mb-2">
-                        <i class="pi pi-circle-fill text-xs text-[#046096]" [style.color]="corStatus(item.status)"></i>
-                        <h2 class="flex-1 font-medium">{{ nomeStatus(item.status) }}</h2>
-                        <p class="font-bold text-xl">{{ item.quantidade }}</p>
-                        <p class="bg-[#E5F4FD] text-[#046096] text-sm font-semibold rounded-md px-2.5 py-0.5">{{ item.porcentagem_ocupacao }}%</p>
-                    </div>
-                    <p-progressbar [value]="item.porcentagem_ocupacao" [showValue]="false" [color]="corStatus(item.status)" [class]="classePercentual(item.status)" [style]="{ height: '8px' }" />
-                </div>
-            }
-
-            @empty {
-                <div class="py-8 text-center text-gray-500">
-                    Nenhum atendimento em aberto.
-                </div>
+    @if (total() > 0) {
+        <div class="flex gap-0.5 h-2 rounded-full overflow-hidden bg-linha mb-4" aria-hidden="true">
+            @for (item of distribuicao(); track item.status) {
+                <span class="transition-[flex-grow] duration-500" [style.flex-grow]="item.quantidade" [style.background]="corStatus(item.status)"></span>
             }
         </div>
-    </div>
+
+        <ul class="flex flex-col gap-2">
+            @for (item of distribuicao(); track item.status) {
+                <li class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full" [style.background]="corStatus(item.status)"></span>
+                    <span class="flex-1">{{ nomeStatus(item.status) }}</span>
+                    <span class="font-semibold text-marinho tabular-nums">{{ item.quantidade }}</span>
+                    <span class="w-14 text-end text-sm text-apoio tabular-nums">{{ item.porcentagem_ocupacao | number:'1.0-1' }}%</span>
+                </li>
+            }
+        </ul>
+    } @else {
+        <p class="text-apoio">Nenhum atendimento em aberto.</p>
+    }
 </section>

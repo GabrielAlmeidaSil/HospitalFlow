@@ -1,134 +1,58 @@
 <section>
 
-    <!-- INDICADORES -->
-
-    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 my-6 md:my-10">
-
-        <!-- REGISTRADAS -->
-
-        <div class="border border-gray-200 rounded-xl p-5">
-
-            <i class="pi pi-list p-2 bg-[#E5F4FD]
-                text-[#046096] text-3xl rounded-xl">
-            </i>
-
-            <h3 class="font-medium mt-3">
-                Ocorrências registradas
-            </h3>
-
-            <p class="font-bold text-4xl mt-2">
-                {{ dados().resumo.registradas }}
-            </p>
-
-        </div>
-
-
-        <!-- RESOLVIDAS -->
-
-        <div class="border border-gray-200 rounded-xl p-5">
-
-            <i class="pi pi-check-circle p-2 bg-[#EAF7EF]
-                text-[#199B59] text-3xl rounded-xl">
-            </i>
-
-            <h3 class="font-medium mt-3">
-                Ocorrências resolvidas
-            </h3>
-
-            <p class="font-bold text-4xl mt-2">
-                {{ dados().resumo.resolvidas }}
-            </p>
-
-        </div>
-
-
-        <!-- TEMPO MÉDIO -->
-
-        <div class="border border-gray-200 rounded-xl p-5">
-
-            <i class="pi pi-clock p-2 bg-[#EEE7FD]
-                text-[#6E27D7] text-3xl rounded-xl">
-            </i>
-
-            <h3 class="font-medium mt-3">
-                Tempo médio de resolução
-            </h3>
-
-            <p class="font-bold text-4xl mt-2">
-
-                @if (dados().resumo.tempo_medio_resolucao_horas !== null) {
-
-                    {{ dados().resumo.tempo_medio_resolucao_horas
-                        | number:'1.1-1' }} h
-
-                } @else {
-
-                    —
-
-                }
-
-            </p>
-
-        </div>
-
-
-        <!-- CRÍTICAS -->
-
-        <div class="border border-gray-200 rounded-xl p-5">
-
-            <i class="pi pi-exclamation-triangle p-2 bg-[#FDECEC]
-                text-[#DC2626] text-3xl rounded-xl">
-            </i>
-
-            <h3 class="font-medium mt-3">
-                Críticas registradas
-            </h3>
-
-            <p class="font-bold text-4xl mt-2">
-                {{ dados().resumo.criticas_registradas }}
-            </p>
-
-        </div>
-
-    </div>
+    <app-indicadores
+        [itens]="[
+            { rotulo: 'Registradas', valor: dados().resumo.registradas },
+            { rotulo: 'Resolvidas', valor: dados().resumo.resolvidas },
+            { rotulo: 'Tempo médio de resolução', valor: dados().resumo.tempo_medio_resolucao_horas | duracao },
+            { rotulo: 'Críticas registradas', valor: dados().resumo.criticas_registradas }
+        ]"
+    />
 
 
     <!-- GRÁFICOS -->
 
-    <div class="grid grid-cols-1 xl:grid-cols-5 gap-4 mt-6">
+    <div class="grid grid-cols-1 xl:grid-cols-5 gap-5">
 
         <!-- PRIORIDADES -->
 
-        <div class="border border-gray-200 rounded-xl
-            p-5 min-w-0 xl:col-span-2">
+        <div class="painel p-5 min-w-0 xl:col-span-2">
 
-            <h2 class="text-lg font-semibold">
-                Distribuição por prioridade
-            </h2>
-
-            <p class="text-sm text-gray-500 mt-1 mb-5">
-                Ocorrências registradas por nível de prioridade.
-            </p>
+            <h2 class="titulo-painel">Por prioridade</h2>
 
             @if (dados().resumo.registradas > 0) {
 
-                <p-chart
-                    type="doughnut"
-                    [data]="graficoPrioridades()"
-                    [options]="opcoesPrioridades"
-                    [style]="{ height: '280px' }"
-                />
+                <div class="flex flex-wrap items-center gap-6 mt-4">
+
+                    <div class="relative w-40 mx-auto">
+                        <p-chart
+                            type="doughnut"
+                            [data]="graficoPrioridades()"
+                            [options]="opcoesPrioridades"
+                            [style]="{ height: '10rem' }"
+                            ariaLabel="Gráfico de ocorrências por prioridade"
+                        />
+                        <p class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-2xl font-bold text-marinho">{{ dados().resumo.registradas }}</span>
+                            <span class="text-xs text-apoio">no período</span>
+                        </p>
+                    </div>
+
+                    <ul class="flex flex-col gap-2 flex-1 min-w-36">
+                        @for (item of legendaPrioridades(); track item.label) {
+                            <li class="flex items-center gap-2.5">
+                                <span class="w-2 h-2 rounded-full" [style.background]="item.cor"></span>
+                                <span class="flex-1">{{ item.label }}</span>
+                                <span class="font-semibold text-marinho">{{ item.total }}</span>
+                            </li>
+                        }
+                    </ul>
+
+                </div>
 
             } @else {
 
-                <div class="flex flex-col items-center
-                    justify-center h-[280px] text-gray-400 gap-3">
-
-                    <i class="pi pi-chart-pie text-4xl"></i>
-
-                    <p>Nenhuma ocorrência no período.</p>
-
-                </div>
+                <app-estado-vazio icone="pi pi-chart-pie" titulo="Nenhuma ocorrência no período" />
 
             }
 
@@ -137,38 +61,11 @@
 
         <!-- SETORES -->
 
-        <div class="border border-gray-200 rounded-xl
-            p-5 min-w-0 xl:col-span-3">
+        <div class="painel p-5 min-w-0 xl:col-span-3">
 
-            <h2 class="text-lg font-semibold">
-                Ocorrências por setor
-            </h2>
+            <h2 class="titulo-painel">Por setor</h2>
 
-            <p class="text-sm text-gray-500 mt-1 mb-5">
-                Quantidade de ocorrências registradas por setor.
-            </p>
-
-            @if (dados().por_setor.length > 0) {
-
-                <p-chart
-                    type="bar"
-                    [data]="graficoSetores()"
-                    [options]="opcoesSetores"
-                    [style]="{ height: '280px' }"
-                />
-
-            } @else {
-
-                <div class="flex flex-col items-center
-                    justify-center h-[280px] text-gray-400 gap-3">
-
-                    <i class="pi pi-chart-bar text-4xl"></i>
-
-                    <p>Nenhuma ocorrência no período.</p>
-
-                </div>
-
-            }
+            <app-barras-setor [dados]="dados().por_setor" serie="Ocorrências" vazio="Nenhuma ocorrência no período" />
 
         </div>
 

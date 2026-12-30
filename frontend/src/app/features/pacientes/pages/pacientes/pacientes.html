@@ -4,121 +4,70 @@
         <form [formGroup]="formPaciente" (ngSubmit)="salvar()">
             <span class="block mb-8">{{ pacienteEmEdicao() ? 'Altere os dados do paciente' : 'Cadastre um novo paciente' }}</span>
 
-            <div class="flex items-center gap-4 mb-4">
-                <label for="nome" class="font-semibold w-24">Nome</label>
-                <input pInputText id="nome" formControlName="nome" class="flex-auto" autocomplete="off" placeholder="Ana Souza" />
+            <div class="flex flex-col gap-1 mb-4">
+                <label for="nome" class="font-semibold">Nome</label>
+                <input pInputText id="nome" formControlName="nome" class="w-full" autocomplete="off" placeholder="Ana Souza" />
             </div>
 
-            <div class="flex items-center gap-4 mb-4">
-                <label for="cpf" class="font-semibold w-24">CPF</label>
-                <input pInputText id="cpf" formControlName="cpf" class="flex-auto" autocomplete="off" maxlength="11" placeholder="Somente números" />
+            <div class="flex flex-col gap-1 mb-4">
+                <label for="cpf" class="font-semibold">CPF</label>
+                <input pInputText id="cpf" formControlName="cpf" class="w-full" autocomplete="off" inputmode="numeric" maxlength="11" placeholder="Somente números" />
             </div>
 
-            <div class="flex items-center gap-4 mb-8">
-                <label for="data_nascimento" class="font-semibold w-24">Nascimento</label>
-                <input pInputText type="date" id="data_nascimento" formControlName="data_nascimento" class="flex-auto" />
+            <div class="flex flex-col gap-1 mb-8">
+                <label for="data_nascimento" class="font-semibold">Nascimento</label>
+                <input pInputText type="date" id="data_nascimento" formControlName="data_nascimento" class="w-full" />
             </div>
 
             <div class="flex justify-end gap-2">
                 <p-button label="Cancelar" severity="secondary" type="button" (onClick)="visible = false" />
-                <p-button label="Salvar" type="submit" styleClass="bg-[#046096] text-[#E5F4FD] border-none" />
+                <p-button label="Salvar" type="submit" />
             </div>
         </form>
     </p-dialog>
 
-    <!-- INTRODUÇÃO PACIENTES -->
-    <div class="flex items-center">
-        <i class="pi pi-users p-2 bg-[#E5F4FD] text-[#046096] text-4xl rounded-xl"></i>
-        <div class="flex flex-col ms-3">
-            <h1 class="text-2xl md:text-3xl font-medium">Pacientes</h1>
-            <p class="text-gray-500 mt-1">Gerencie os pacientes cadastrados, acompanhe informações principais e mantenha os registros organizados.</p>
+    <!-- CABEÇALHO -->
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-5">
+        <div>
+            <h1 class="titulo-pagina">Pacientes</h1>
+            <p class="text-apoio mt-0.5">Cadastro e situação atual de cada paciente.</p>
         </div>
+
+        @if (podeCadastrar()) {
+            <p-button label="Novo paciente" icon="pi pi-plus" class="shrink-0" styleClass="whitespace-nowrap" (onClick)="abrirCriacao()" />
+        }
     </div>
 
-    <!-- CARDS PACIENTES -->
-     <div class="grid grid-cols-2 md:grid-cols-2 2xl:grid-cols-3 my-6 md:my-10 gap-4">
-        <div class="border rounded-xl border-gray-200 col-span-2 2xl:col-span-1">
-            <div class="flex flex-col sm:flex-row p-3">
-                <div>
-                    <i class="pi pi-users p-2 bg-[#E5F4FD] text-[#046096] text-4xl rounded-xl"></i>
-                </div>
-                <div class="mt-3 sm:mt-0 sm:ms-4">
-                    <h3 class="font-medium">Total de Pacientes</h3>
+    <app-indicadores
+        [carregando]="!resumoCarregado()"
+        [itens]="[
+            { rotulo: 'Total de pacientes', valor: resumo().total },
+            { rotulo: 'Ativos', valor: resumo().ativos, percentual: calcularPercentual(resumo().ativos), cor: '#12A37A' },
+            { rotulo: 'Inativos', valor: resumo().inativos, percentual: calcularPercentual(resumo().inativos), cor: '#9AA8BC' }
+        ]"
+    />
 
-                    <div class="flex items-center gap-3">
-                        <h1 class="font-bold text-4xl mt-2 mb-1">{{ resumo().total }}</h1>
-                    </div>
-                </div>
+    <div class="painel">
+        <!-- FILTROS -->
+        <div class="grid grid-cols-2 items-end gap-3 p-4 border-b border-linha md:grid-cols-4 xl:flex">
+            <p-iconfield iconPosition="left" class="col-span-2 xl:flex-2 xl:min-w-64">
+                <p-inputicon class="pi pi-search" />
+                <input type="search" pInputText placeholder="Buscar por nome ou CPF..." aria-label="Buscar paciente" class="w-full" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="aplicarFiltros()" />
+            </p-iconfield>
+
+            <div class="flex flex-col gap-1 min-w-0 xl:flex-1 xl:min-w-36">
+                <label for="filtro-situacao" class="text-sm text-apoio">Situação</label>
+                <p-select inputId="filtro-situacao" [options]="situacaoOpcoes" optionLabel="nome" optionValue="valor" [ngModel]="situacaoSelecionada()" (ngModelChange)="situacaoSelecionada.set($event); aplicarFiltros()" class="w-full" />
             </div>
+
+            <p-button label="Atualizar" icon="pi pi-refresh" severity="secondary" [outlined]="true" class="" styleClass="w-full whitespace-nowrap" (onClick)="atualizarDados()" />
         </div>
 
-        <!-- PACIENTES ATIVOS -->
-        <div class="border rounded-xl border-gray-200">
-            <div class="flex flex-col sm:flex-row p-3">
-                <div>
-                    <i class="pi pi-check p-2 bg-[#E4F9F7] text-[#0F966E] text-4xl rounded-xl"></i>
-                </div>
-                <div class="flex-1 mt-3 sm:mt-0 sm:ms-4">
-                    <h3 class="font-medium">Ativos</h3>
-
-                    <div class="flex justify-between items-end gap-3">
-                        <h1 class="font-bold text-4xl mt-2 mb-1">{{ resumo().ativos }}</h1>
-                        <p class="bg-[#E4F9F7] text-[#0F966E] text-sm font-semibold rounded-md px-2.5 py-0.5 mt-1">{{ calcularPercentual(resumo().ativos) }}%</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- PACIENTES INATIVOS -->
-        <div class="border rounded-xl border-gray-200">
-            <div class="flex flex-col sm:flex-row p-3">
-                <div>
-                    <i class="pi pi-times p-2 bg-[#FDE0E0] text-[#DB1312] text-4xl rounded-xl"></i>
-                </div>
-                <div class="flex-1 mt-3 sm:mt-0 sm:ms-4">
-                    <h3 class="font-medium">Inativos</h3>
-
-                    <div class="flex justify-between items-end gap-3">
-                        <h1 class="font-bold text-4xl mt-2 mb-1">{{ resumo().inativos }}</h1>
-                        <p class="bg-[#FDE0E0] text-[#DB1312] text-sm font-semibold rounded-md px-2.5 py-0.5 mt-1">{{ calcularPercentual(resumo().inativos) }}%</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- FILTROS -->
-    <div class="flex flex-wrap items-end gap-4 mb-6">
-
-        <!-- BUSCA -->
-        <p-iconfield iconPosition="left" class="flex-1 min-w-56">
-            <p-inputicon class="pi pi-search" />
-            <input type="text" pInputText placeholder="Buscar por nome ou CPF..." class="w-full" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="aplicarFiltros()" />
-        </p-iconfield>
-
-        <!-- SITUAÇÃO DO CADASTRO -->
-        <div class="flex flex-col gap-1 flex-1 min-w-40">
-            <label class="text-sm text-gray-600">Situação</label>
-            <p-select [options]="situacaoOpcoes" optionLabel="nome" optionValue="valor" [ngModel]="situacaoSelecionada()" (ngModelChange)="situacaoSelecionada.set($event); aplicarFiltros()" class="w-full" />
-        </div>
-
-
-        <!-- AÇÕES -->
-        <div class="flex gap-3 w-full sm:w-auto">
-            <p-button label="Atualizar" icon="pi pi-refresh" [outlined]="true" class="flex-1 sm:flex-none" styleClass="w-full whitespace-nowrap text-[#012059] border-[#012059] hover:bg-[#E6F1FC]" (onClick)="atualizarDados()" />
-            @if (!ehVisitante) {
-                <p-button label="Novo Paciente" icon="pi pi-plus" class="flex-1 sm:flex-none" styleClass="w-full whitespace-nowrap bg-[#012059] border-[#012059]" (onClick)="abrirCriacao()" />
-            }
-        </div>
-    </div>
-
-
-    <!-- TABELA -->
-    <div class="border rounded-xl border-gray-200 overflow-hidden">
+        <!-- TABELA -->
         <p-table
+            class="tabela block"
             [value]="pacientes()"
-            [loading]="carregando()"
+            [loading]="carregando() && pacientes().length > 0"
             [paginator]="true"
             [rows]="tamanhoPagina()"
             [rowsPerPageOptions]="[10, 20, 30]"
@@ -128,111 +77,73 @@
             [lazyLoadOnInit]="false"
             (onLazyLoad)="carregarPagina($event)"
             [showCurrentPageReport]="true"
-            currentPageReportTemplate="Exibindo {first} a {last} de {totalRecords} pacientes"
+            currentPageReportTemplate="{first} a {last} de {totalRecords} pacientes"
             [tableStyle]="{ 'min-width': '60rem' }"
         >
             <ng-template #header>
                 <tr>
-                    <th pSortableColumn="nome" class="bg-[#F1F6FC]">Nome <p-sortIcon field="nome" /></th>
-                    <th class="bg-[#F1F6FC]">CPF</th>
-                    <th pSortableColumn="data_nascimento" class="bg-[#F1F6FC]">Data de Nascimento <p-sortIcon field="data_nascimento" /></th>
-                    <th class="bg-[#F1F6FC]">Setor Atual</th>
-                    <th class="bg-[#F1F6FC]">Leito Atual</th>
-                    <th class="bg-[#F1F6FC]">Situação Atual</th>
-                    <th pSortableColumn="ativo" class="bg-[#F1F6FC]">Ativo <p-sortIcon field="ativo" /></th>
-                    @if (!ehVisitante) {
-                        <th class="bg-[#F1F6FC] text-center">Ações</th>
-                    }
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Nascimento</th>
+                    <th>Setor</th>
+                    <th>Leito</th>
+                    <th>Atendimento</th>
+                    <th>Cadastro</th>
+                    <th class="celula-acoes text-end">Ações</th>
                 </tr>
             </ng-template>
 
             <ng-template #emptymessage>
                 <tr>
-                    <td colspan="8" class="text-center py-10 text-gray-500">
-                        Nenhum paciente encontrado.
+                    <td colspan="8">
+                        @if (carregando()) {
+                            <app-esqueleto [linhas]="6" />
+                        } @else {
+                            <app-estado-vazio icone="pi pi-users" titulo="Nenhum paciente encontrado" texto="Confira a busca ou mude o filtro de situação." />
+                        }
                     </td>
                 </tr>
             </ng-template>
 
             <ng-template #body let-paciente>
                 <tr>
-                    <td class="font-semibold">{{ paciente.nome }}</td>
-                    <td class="text-gray-600">{{ formatarCpf(paciente.cpf) }}</td>
-                    <td class="text-gray-600">{{ formatarData(paciente.data_nascimento) }}</td>
-                    <td>
-                        <i class="pi pi-building text-gray-500 me-2"></i>
-
-                        {{ paciente.atendimento_atual?.setor?.nome ?? '-' }}
-                    </td>
-                    <td> {{ paciente.atendimento_atual?.leito?.codigo ?? '-' }} </td>
-                    <td>
-                         @if (!paciente.atendimento_atual) {
-
-                        <span
-                            class="bg-gray-100 text-gray-500 text-sm font-semibold rounded-full px-2.5 py-1 whitespace-nowrap"
-                        >
-                            Sem atendimento
-                        </span>
-
-                    } @else {
-
-                        @switch (paciente.atendimento_atual.status) {
-
-                            @case ('em_atendimento') {
-
-                                <span
-                                    class="bg-[#E5F4FD] text-[#046096] text-sm font-semibold rounded-full px-2.5 py-1 whitespace-nowrap"
-                                >
-                                    Em atendimento
-                                </span>
-
-                            }
-
-                            @case ('observacao') {
-
-                                <span
-                                    class="bg-[#FEF2DC] text-[#E59930] text-sm font-semibold rounded-full px-2.5 py-1 whitespace-nowrap"
-                                >
-                                    Em observação
-                                </span>
-
-                            }
-
-                            @case ('internado') {
-
-                                <span
-                                    class="bg-[#F5EFFE] text-[#5201BF] text-sm font-semibold rounded-full px-2.5 py-1 whitespace-nowrap"
-                                >
-                                    Internado
-                                </span>
-
-                            }
-
+                    <td class="celula-titulo"><button type="button" class="nome-link" (click)="abrirPerfil(paciente)">{{ paciente.nome }}</button></td>
+                    <td data-rotulo="CPF" class="whitespace-nowrap">{{ formatarCpf(paciente.cpf) }}</td>
+                    <td data-rotulo="Nascimento">{{ formatarData(paciente.data_nascimento) }}</td>
+                    <td data-rotulo="Setor">{{ paciente.atendimento_atual?.setor?.nome ?? '—' }}</td>
+                    <td data-rotulo="Leito" class="whitespace-nowrap">{{ paciente.atendimento_atual?.leito?.codigo ?? '—' }}</td>
+                    <td data-rotulo="Atendimento">
+                        @switch (paciente.atendimento_atual?.status) {
+                            @case ('em_atendimento') { <span class="selo selo-azul">Em atendimento</span> }
+                            @case ('observacao') { <span class="selo selo-ambar">Em observação</span> }
+                            @case ('internado') { <span class="selo selo-roxo">Internado</span> }
+                            @default { <span class="text-apoio">Sem atendimento</span> }
                         }
-
-                    }
                     </td>
-                    <td>
+                    <td data-rotulo="Cadastro">
                         @if (paciente.ativo) {
-                            <i class="pi pi-check-circle text-[#0F966E] me-2"></i>Sim
+                            <span class="selo selo-verde">Ativo</span>
                         } @else {
-                            <i class="pi pi-times-circle text-gray-400 me-2"></i>Não
+                            <span class="selo selo-neutro">Inativo</span>
                         }
                     </td>
-                    @if (!ehVisitante) {
-                        <td>
-                            <div class="flex justify-center gap-2">
-                                <p-button icon="pi pi-pencil" [outlined]="true" size="small" (onClick)="abrirEdicao(paciente)" />
+                    <td class="celula-acoes">
+                        <div class="flex justify-end gap-1">
+                            <p-button icon="pi pi-id-card" [text]="true" title="Ver perfil" ariaLabel="Ver perfil" (onClick)="abrirPerfil(paciente)" />
+                            @if (!ehVisitante) {
+                                <p-button icon="pi pi-pencil" [text]="true" title="Editar" ariaLabel="Editar" (onClick)="abrirEdicao(paciente)" />
                                 @if (paciente.ativo) {
-                                    <p-button icon="pi pi-ban" severity="danger" [outlined]="true" size="small" (onClick)="alterarSituacao(paciente)" />
+                                    <p-button icon="pi pi-ban" [text]="true" severity="danger" title="Inativar" ariaLabel="Inativar" (onClick)="alterarSituacao(paciente)" />
                                 } @else {
-                                    <p-button icon="pi pi-check" severity="success" [outlined]="true" size="small" (onClick)="alterarSituacao(paciente)" />
+                                    <p-button icon="pi pi-check" [text]="true" severity="success" title="Ativar" ariaLabel="Ativar" (onClick)="alterarSituacao(paciente)" />
                                 }
-                            </div>
-                        </td>
-                    }
+                            }
+                        </div>
+                    </td>
                 </tr>
             </ng-template>
         </p-table>
     </div>
+
+    <app-perfil-paciente [paciente]="pacienteDoPerfil()" [podeEditar]="!ehVisitante" [(visivel)]="perfilVisivel" (editar)="editarPeloPerfil($event)" />
 </section>

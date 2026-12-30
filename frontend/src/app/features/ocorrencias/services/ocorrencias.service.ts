@@ -39,6 +39,9 @@ export class OcorrenciasService {
       params['status'] = filtros.status;
     }
 
+    params['pagina'] = filtros.pagina ?? 1;
+    params['tamanho_pagina'] = filtros.tamanho_pagina ?? 10;
+
     return this.http.get<RespostaPaginada<OcorrenciaResponse>>(
       `${this.apiUrl}/`,
       { params }

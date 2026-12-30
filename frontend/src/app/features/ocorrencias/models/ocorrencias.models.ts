@@ -46,6 +46,8 @@ export interface FiltrosOcorrencia {
     setor_id?: number;
     prioridade?: StatusPrioridade;
     status?: StatusOcorrencia; 
+    pagina?: number;
+    tamanho_pagina?: number;
 }
 
 export interface CriarOcorrenciaRequest {

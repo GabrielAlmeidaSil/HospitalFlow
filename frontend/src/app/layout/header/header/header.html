@@ -1,36 +1,10 @@
-<header class="flex justify-between items-center gap-4 border-b border-gray-200 py-4 px-4 md:px-7">
-    <div class="flex items-center gap-2 min-w-0">
-        <i class="pi pi-building !text-2xl"></i>
-        <h1 class="text-lg md:text-xl font-medium truncate">Hospital Flow</h1>
+<header class="flex justify-between items-center gap-4 bg-marinho text-white h-14 px-4 md:px-8">
+    <div class="flex items-center gap-2.5">
+        <img src="/logo-hospitalflow.png" alt="" class="w-7 h-7">
+        <span class="text-lg font-bold">HospitalFlow</span>
     </div>
 
-    <div>
-        <div class="flex items-center gap-1 md:gap-6 text-gray-500">
-            <p class="hidden lg:block whitespace-nowrap">Hoje, {{ hoje | date: 'dd/MM/yyyy' }}</p>
-
-            <div (click)="menu.toggle($event)" class="hidden lg:flex items-center gap-2 cursor-pointer p-1 rounded-full hover:bg-slate-100 transition-colors">
-                <i class="pi pi-user text-xl"></i>
-                <i class="pi pi-chevron-down text-xl text-slate-600"></i>
-            </div>
-
-            <div class="card flex justify-center">
-                <p-menu #menu [model]="items" [popup]="true" />
-            </div>
-
-            <div class="flex lg:hidden">
-                <p-drawer [(visible)]="menuAberto" [pt]="drawerPt">
-                    <ng-template #header>
-                        <div class="flex items-center gap-2.5">
-                            <img src="/logo-hospitalflow.png" alt="Logo do HospitalFlow" class="w-8 h-8">
-                            <h1 class="text-2xl text-[#012059] font-bold">Hospital<span class="text-[#006CD7]">Flow</span></h1>
-                        </div>
-                    </ng-template>
-
-                    <app-sidebar [mostrarLogo]="false" (click)="menuAberto = false"></app-sidebar>
-                </p-drawer>
-
-                <p-button type="button" (click)="menuAberto = true" icon="pi pi-bars" styleClass="bg-white border-none text-black" />
-            </div>
-        </div>
-    </div>
+    @if (ehVisitante()) {
+        <span class="text-xs font-semibold rounded-md bg-white/15 px-2 py-1">Somente leitura</span>
+    }
 </header>

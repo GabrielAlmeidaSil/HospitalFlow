@@ -1,28 +1,22 @@
-<div class="border border-gray-200 rounded-xl p-5">
+<section class="painel p-5 h-full">
 
-    <h2 class="text-lg font-semibold">
-        Evolução de entradas e altas
-    </h2>
+    <h2 class="titulo-painel">Entradas e altas por dia</h2>
 
-    <p class="text-sm text-gray-500 mt-1 mb-5">
-        Movimentação hospitalar durante o período selecionado.
-    </p>
-
-    @if (dados().length > 0) {
+    @if (temRegistros()) {
 
         <p-chart
-            type="line"
+            class="block mt-2"
+            [type]="tipo()"
             [data]="dadosGrafico()"
             [options]="opcoes"
-            [style]="{ height: '280px' }"
+            [style]="{ height: '270px' }"
+            ariaLabel="Gráfico de entradas e altas por dia"
         />
 
     } @else {
 
-        <div class="text-center text-gray-500 py-10">
-            Nenhum dado disponível.
-        </div>
+        <app-estado-vazio icone="pi pi-chart-line" titulo="Nenhuma entrada ou alta no período" texto="Escolha um período maior para ver a evolução." />
 
     }
 
-</div>
+</section>

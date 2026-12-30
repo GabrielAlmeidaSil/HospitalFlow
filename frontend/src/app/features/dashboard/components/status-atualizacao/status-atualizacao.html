@@ -1,0 +1,19 @@
+<div class="painel flex items-center gap-3 w-fit px-3.5 py-2">
+    <i class="pi pi-sync text-apoio" [class.animate-spin]="atualizando()" aria-hidden="true"></i>
+
+    <div>
+        <p class="flex items-center gap-2 text-sm font-medium text-marinho">
+            @if (interrompida()) {
+                <span class="w-2 h-2 rounded-full bg-[#D93636]" aria-hidden="true"></span>
+                Atualização interrompida
+            } @else if (falha()) {
+                <span class="w-2 h-2 rounded-full bg-[#E8A317]" aria-hidden="true"></span>
+                Falha na atualização
+            } @else {
+                <span class="w-2 h-2 rounded-full bg-[#12A37A]" aria-hidden="true"></span>
+                Atualização automática
+            }
+        </p>
+        <p class="text-xs text-apoio tabular-nums">Última atualização: {{ (ultimaAtualizacao() | date:'HH:mm') ?? '—' }}</p>
+    </div>
+</div>

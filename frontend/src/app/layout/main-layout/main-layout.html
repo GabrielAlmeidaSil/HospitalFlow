@@ -1,11 +1,13 @@
-<div class="flex min-h-screen">
-    <app-sidebar class="hidden lg:block border-r border-gray-200 bg-white" />
-    
+<div class="flex min-h-dvh bg-tela">
+    <app-sidebar class="hidden lg:block shrink-0" [usuario]="usuario()" [mostrarRelatorios]="podeVerRelatorios()" (sair)="sair()" />
+
     <div class="flex-1 flex flex-col min-w-0">
-        <app-header></app-header>
-        
-        <main class="flex-1 md:p-8 p-4">
+        <app-header class="lg:hidden sticky top-0 z-30" [ehVisitante]="ehVisitante" />
+
+        <main class="flex-1 w-full max-w-[100rem] mx-auto px-4 pt-5 pb-28 md:px-8 lg:py-8">
             <router-outlet />
         </main>
     </div>
+
+    <app-menu-mobile class="lg:hidden" [usuario]="usuario()" [mostrarRelatorios]="podeVerRelatorios()" (sair)="sair()" />
 </div>

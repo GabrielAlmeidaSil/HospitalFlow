@@ -1,0 +1,16 @@
+@if (dados().length > 0) {
+
+    <p-chart
+        class="block mt-4"
+        type="bar"
+        [data]="dadosGrafico()"
+        [options]="opcoes"
+        [style]="{ height: altura() }"
+        [ariaLabel]="descricao()"
+    />
+
+} @else {
+
+    <app-estado-vazio [icone]="icone()" [titulo]="vazio()" />
+
+}

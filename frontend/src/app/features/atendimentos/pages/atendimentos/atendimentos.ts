@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal, effect, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -32,7 +32,10 @@ import { HistoricoMovimentacoes } from '../../components/historico-movimentacoes
 import { Subscription } from 'rxjs';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
 import { Auth } from '../../../../core/services/auth';
-
+import { Indicadores } from '../../../../shared/components/indicadores/indicadores';
+import { Esqueleto } from '../../../../shared/components/esqueleto/esqueleto';
+import { EstadoVazio } from '../../../../shared/components/estado-vazio/estado-vazio';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-atendimentos',
@@ -49,8 +52,11 @@ import { Auth } from '../../../../core/services/auth';
     DialogModule,
     ConfirmDialogModule,
     TabsModule,
-    HistoricoMovimentacoes
-],
+    HistoricoMovimentacoes,
+    Indicadores,
+    Esqueleto,
+    EstadoVazio
+  ],
   providers: [ConfirmationService],
   templateUrl: './atendimentos.html',
   styleUrl: './atendimentos.scss',
@@ -66,7 +72,12 @@ export class Atendimentos implements OnInit, OnDestroy {
   private requisicaoHistorico?: Subscription;
   private notificacao = inject(NotificacaoService);
 
-  ehVisitante = inject(Auth).ehVisitante();
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
+  private authService = inject(Auth);
+  ehVisitante = this.authService.ehVisitante();
+  podeCadastrar = this.authService.podeCadastrar;
 
 
   // DADOS
@@ -79,6 +90,7 @@ export class Atendimentos implements OnInit, OnDestroy {
 
 
   // RESUMO
+  resumoCarregado = signal(false);
   resumo = signal<ResumoAtendimentosResponse>({
     total: 0,
     em_atendimento: 0,
@@ -198,6 +210,24 @@ export class Atendimentos implements OnInit, OnDestroy {
     this.atualizarDados();
   }
 
+  private aoCarregarUsuario = effect(() => {
+    if (this.authService.usuario()) {
+      untracked(() => this.abrirPeloAtalho());
+    }
+  });
+
+  private abrirPeloAtalho() {
+    if (!this.route.snapshot.queryParamMap.has('novo')) {
+      return;
+    }
+
+    if (this.podeCadastrar()) {
+      this.abrirNovo();
+    }
+
+    this.router.navigate([], { queryParams: {}, replaceUrl: true });
+  }
+
   ngOnDestroy(): void {
     this.requisicaoHistorico?.unsubscribe();
   }
@@ -295,11 +325,13 @@ export class Atendimentos implements OnInit, OnDestroy {
 
         next: (resumo) => {
           this.resumo.set(resumo);
+          this.resumoCarregado.set(true);
         },
 
         error: (erro) => {
           console.error('Erro ao carregar resumo: ', erro);
           this.notificacao.erroHttp(erro, 'Não foi possível carregar o resumo de atendimentos.');
+          this.resumoCarregado.set(true);
         }
 
       });

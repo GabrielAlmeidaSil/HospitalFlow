@@ -1,0 +1,46 @@
+<section class="painel">
+    <div class="flex items-center justify-between gap-4 px-5 pt-4">
+        <h2 class="titulo-painel">Movimento em 7 dias</h2>
+        <a routerLink="/relatorios" class="link">Ver relatórios</a>
+    </div>
+
+    @if (resumo(); as resumo) {
+        <dl class="flex flex-wrap gap-x-5 gap-y-1 px-5 mt-1 text-sm text-apoio">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#006CD7]"></span>
+                <dt>Entradas</dt>
+                <dd class="font-semibold text-marinho">{{ resumo.entradas }}</dd>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#12A37A]"></span>
+                <dt>Altas</dt>
+                <dd class="font-semibold text-marinho">{{ resumo.altas }}</dd>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <dt>Transferências</dt>
+                <dd class="font-semibold text-marinho">{{ resumo.transferencias }}</dd>
+            </div>
+        </dl>
+
+        @if (resumo.entradas + resumo.altas > 0) {
+            <ol class="grid grid-cols-7 gap-2 px-5 pt-4 pb-4">
+                @for (dia of dias(); track dia.dia) {
+                    <li class="flex flex-col items-center gap-1.5" [title]="dia.entradas + ' entradas, ' + dia.altas + ' altas'">
+                        <span class="flex items-end justify-center gap-1 w-full h-20 border-b border-linha" aria-hidden="true">
+                            <span class="w-2.5 rounded-t-sm bg-[#006CD7] transition-[height] duration-500" [style.height]="altura(dia.entradas)"></span>
+                            <span class="w-2.5 rounded-t-sm bg-[#12A37A] transition-[height] duration-500" [style.height]="altura(dia.altas)"></span>
+                        </span>
+                        <span class="text-xs text-apoio" [class.font-semibold]="$last" [class.!text-marinho]="$last">{{ $last ? 'Hoje' : (dia.dia | date:'dd/MM') }}</span>
+                        <span class="sr-only">{{ dia.entradas }} entradas, {{ dia.altas }} altas</span>
+                    </li>
+                }
+            </ol>
+        } @else {
+            <app-estado-vazio icone="pi pi-chart-bar" titulo="Sem entradas ou altas na semana" />
+        }
+    } @else if (falha()) {
+        <app-estado-vazio icone="pi pi-chart-bar" titulo="Não foi possível carregar o movimento" />
+    } @else {
+        <div class="px-5 pb-3"><app-esqueleto [linhas]="2" /></div>
+    }
+</section>

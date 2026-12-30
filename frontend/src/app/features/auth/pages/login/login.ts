@@ -9,6 +9,7 @@ import { PasswordModule } from 'primeng/password'
 import { Auth } from '../../../../core/services/auth';
 import { Router } from '@angular/router';
 import { NotificacaoService } from '../../../../core/services/notificacao.service';
+import { DividerModule } from 'primeng/divider';
 
 @Component({
   imports: [
@@ -18,7 +19,8 @@ import { NotificacaoService } from '../../../../core/services/notificacao.servic
     InputTextModule,
     IconFieldModule,
     InputIconModule,
-    PasswordModule
+    PasswordModule,
+    DividerModule
   ],
   selector: 'app-login',
   styleUrl: './login.scss',
